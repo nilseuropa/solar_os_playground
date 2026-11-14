@@ -1,0 +1,13 @@
+{
+  "id": "photo-album",
+  "name": "Photo Album",
+  "version": "1.0.0",
+  "runtime": "python",
+  "entry": "album.py",
+  "category": "utilities",
+  "description": "Turn a folder of photos into a digital picture frame with an adjustable slideshow interval.",
+  "author": "SolarOS",
+  "min_solaros": "4.13.9",
+  "tags": ["photos", "images", "slideshow", "picture frame"],
+  "requires": ["gfx", "psram"]
+}

@@ -692,6 +692,30 @@
       "version": "1.0.2"
     },
     {
+      "archive": "packages/photo-album/1.0.0/photo-album-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "utilities",
+      "description": "Turn a folder of photos into a digital picture frame with an adjustable slideshow interval.",
+      "entry": "album.py",
+      "id": "photo-album",
+      "min_solaros": "4.13.9",
+      "name": "Photo Album",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "python",
+      "sha256": "123cf9224cfd188c7c6215c27f84db8edd5c60a6c9da346247fae9921b8e1f28",
+      "size": 4384,
+      "tags": [
+        "images",
+        "photos",
+        "picture frame",
+        "slideshow"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "archive": "packages/qr-share/1.0.0/qr-share-1.0.0.sopkg",
       "author": "SolarOS",
       "category": "utilities",
