@@ -1,0 +1,18 @@
+{
+  "id": "hello-livescript",
+  "name": "Hello LiveScript",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "hello.sc",
+  "category": "examples",
+  "description": "Prints a greeting and demonstrates arithmetic and timing in LiveScript.",
+  "author": "SolarOS",
+  "min_solaros": "4.19.3",
+  "tags": [
+    "demo",
+    "livescript"
+  ],
+  "requires": [
+    "psram"
+  ]
+}

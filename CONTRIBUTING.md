@@ -16,7 +16,9 @@ Commit the application source and the regenerated `dist/` files together.
 The catalog builder canonicalizes UTF-8 text files to LF when packaging so
 generated archives remain identical across Windows, macOS, and Linux; other
 assets are preserved byte for byte.
-Reviewers should inspect scripts as executable code: SolarOS verifies package
-integrity during download, but Playground applications are not sandboxed.
+Review scripts as executable code with the privileges of their runtime. LiveScript
+entries use `.sc` source. Run `livescript check FILE.sc` and test the script
+on SolarOS. For graphical examples, use the display dimensions and stride
+reported by the runtime.
 
 See [the manifest reference](docs/manifest.md) for the catalog contract.

@@ -1,0 +1,22 @@
+{
+  "id": "mandelbrot-livescript",
+  "name": "LiveScript Mandelbrot Zoom",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "mandelbrot_direct.sc",
+  "category": "examples",
+  "description": "Zooms into the Mandelbrot set using a LiveScript shader and the RGB565 presenter.",
+  "author": "Yves Bazin and SolarOS",
+  "min_solaros": "4.19.3",
+  "tags": [
+    "demo",
+    "graphics",
+    "livescript",
+    "shader"
+  ],
+  "requires": [
+    "gfx",
+    "psram",
+    "simd"
+  ]
+}

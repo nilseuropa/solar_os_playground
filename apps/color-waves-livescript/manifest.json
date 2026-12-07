@@ -1,0 +1,20 @@
+{
+  "id": "color-waves-livescript",
+  "name": "LiveScript Color Waves",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "color_waves.sc",
+  "category": "examples",
+  "description": "Draws animated waves using the primary display\u2019s dimensions and color mode.",
+  "author": "SolarOS",
+  "min_solaros": "4.19.3",
+  "tags": [
+    "demo",
+    "graphics",
+    "livescript"
+  ],
+  "requires": [
+    "gfx",
+    "psram"
+  ]
+}

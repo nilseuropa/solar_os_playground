@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -23,8 +24,26 @@ class CatalogTest(unittest.TestCase):
             check=True,
         )
 
+    def test_livescript_catalog_keeps_legacy_apps_compatible(self) -> None:
+        legacy = json.loads((ROOT / "dist/catalog.json").read_text())
+        extended = json.loads((ROOT / "dist/catalog-v2.json").read_text())
+        self.assertEqual(legacy["schema_version"], 1)
+        self.assertEqual(extended["schema_version"], 2)
+        self.assertEqual(legacy["apps"], [
+            app for app in extended["apps"] if app["runtime"] != "livescript"
+        ])
+        scripts = [app for app in extended["apps"] if app["runtime"] == "livescript"]
+        self.assertTrue(scripts)
+        for app in scripts:
+            with self.subTest(app=app["id"]):
+                self.assertTrue(app["entry"].endswith(".sc"))
+                archive = ROOT / "dist" / app["archive"]
+                data = archive.read_bytes()
+                self.assertEqual(app["size"], len(data))
+                self.assertEqual(app["sha256"], hashlib.sha256(data).hexdigest())
+
     def test_packages_contain_declared_entries(self) -> None:
-        catalog = json.loads((ROOT / "dist/catalog.json").read_text())
+        catalog = json.loads((ROOT / "dist/catalog-v2.json").read_text())
         for app in catalog["apps"]:
             archive = ROOT / "dist" / app["archive"]
             with zipfile.ZipFile(archive) as package:
@@ -32,7 +51,7 @@ class CatalogTest(unittest.TestCase):
                 self.assertIn(app["entry"], package.namelist())
 
     def test_packages_have_platform_independent_metadata(self) -> None:
-        catalog = json.loads((ROOT / "dist/catalog.json").read_text())
+        catalog = json.loads((ROOT / "dist/catalog-v2.json").read_text())
         for app in catalog["apps"]:
             archive = ROOT / "dist" / app["archive"]
             with zipfile.ZipFile(archive) as package:
@@ -41,7 +60,7 @@ class CatalogTest(unittest.TestCase):
                     self.assertEqual(info.date_time, (2020, 1, 1, 0, 0, 0))
 
     def test_packages_contain_canonical_source_bytes(self) -> None:
-        catalog = json.loads((ROOT / "dist/catalog.json").read_text())
+        catalog = json.loads((ROOT / "dist/catalog-v2.json").read_text())
         for app in catalog["apps"]:
             app_directory = ROOT / "apps" / app["id"]
             source_files = sorted(

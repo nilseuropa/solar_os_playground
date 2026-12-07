@@ -19,6 +19,7 @@ APPS = ROOT / "apps"
 DIST = ROOT / "dist"
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
+RUNTIME_SUFFIXES = {"python": ".py", "lua": ".lua", "livescript": ".sc"}
 REQUIRED = {
     "id",
     "name",
@@ -174,10 +175,11 @@ def validate_manifest(directory: Path, category_ids: set[str]) -> dict[str, obje
         raise ValueError(f"{app_id}: name must not be empty")
     if not isinstance(manifest["version"], str) or not VERSION_RE.fullmatch(manifest["version"]):
         raise ValueError(f"{app_id}: version must be MAJOR.MINOR.PATCH")
-    if manifest["runtime"] not in {"python", "lua"}:
-        raise ValueError(f"{app_id}: runtime must be python or lua")
+    runtime = manifest["runtime"]
+    if not isinstance(runtime, str) or runtime not in RUNTIME_SUFFIXES:
+        raise ValueError(f"{app_id}: runtime must be python, lua or livescript")
     entry = safe_relative(str(manifest["entry"]), "entry")
-    expected_suffix = ".py" if manifest["runtime"] == "python" else ".lua"
+    expected_suffix = RUNTIME_SUFFIXES[runtime]
     if not entry.endswith(expected_suffix):
         raise ValueError(f"{app_id}: entry must end in {expected_suffix}")
     if not (directory / entry).is_file():
@@ -272,7 +274,7 @@ def build(output_root: Path) -> dict[str, object]:
     apps.sort(key=lambda item: (str(item["category"]), str(item["name"]).casefold()))
     catalog = {
         "schema": "solaros.playground.catalog",
-        "schema_version": 1,
+        "schema_version": 2,
         "repository": {
             "id": "solar-os-playground",
             "name": "SolarOS Playground",
@@ -280,10 +282,19 @@ def build(output_root: Path) -> dict[str, object]:
         "categories": categories,
         "apps": apps,
     }
-    (output_root / "catalog.json").write_text(
-        json.dumps(catalog, indent=2, sort_keys=True, ensure_ascii=True) + "\n",
-        encoding="utf-8",
-    )
+    legacy_catalog = {
+        **catalog,
+        "schema_version": 1,
+        "apps": [app for app in apps if app["runtime"] != "livescript"],
+    }
+    for filename, document in (
+        ("catalog.json", legacy_catalog),
+        ("catalog-v2.json", catalog),
+    ):
+        (output_root / filename).write_text(
+            json.dumps(document, indent=2, sort_keys=True, ensure_ascii=True) + "\n",
+            encoding="utf-8",
+        )
     return catalog
 
 
