@@ -1,0 +1,13 @@
+{
+  "id": "tetris-livescript",
+  "name": "Tetris",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "tetris.sc",
+  "category": "games",
+  "description": "Fit falling blocks together to clear rows and advance through levels.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.3",
+  "tags": ["arcade", "livescript", "puzzle", "tetris"],
+  "requires": ["gfx", "psram"]
+}

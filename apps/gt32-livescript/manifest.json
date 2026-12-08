@@ -1,0 +1,13 @@
+{
+  "id": "gt32-livescript",
+  "name": "GT 32",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "gt32.sc",
+  "category": "games",
+  "description": "Drive and walk through a 3D city with traffic, pedestrians, and missions.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.3",
+  "tags": ["3d", "driving", "gt32", "livescript", "sandbox"],
+  "requires": ["gfx", "psram"]
+}

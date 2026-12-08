@@ -279,6 +279,31 @@
       "version": "1.0.4"
     },
     {
+      "archive": "packages/gt32-livescript/1.0.0/gt32-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "games",
+      "description": "Drive and walk through a 3D city with traffic, pedestrians, and missions.",
+      "entry": "gt32.sc",
+      "id": "gt32-livescript",
+      "min_solaros": "4.19.3",
+      "name": "GT 32",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "e09327c5252d38ffea375943f4cc11c551ba2257b80d7d653b20b40039d4bae3",
+      "size": 40540,
+      "tags": [
+        "3d",
+        "driving",
+        "gt32",
+        "livescript",
+        "sandbox"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "archive": "packages/hearth/1.0.0/hearth-1.0.0.sopkg",
       "author": "SolarOS",
       "category": "games",
@@ -373,6 +398,30 @@
         "sokoban"
       ],
       "version": "1.1.0"
+    },
+    {
+      "archive": "packages/tetris-livescript/1.0.0/tetris-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "games",
+      "description": "Fit falling blocks together to clear rows and advance through levels.",
+      "entry": "tetris.sc",
+      "id": "tetris-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Tetris",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "81abae68d8bf44d5ee3cab966f5c55ae4881ef1f269feea7c649d40e6ae8e391",
+      "size": 5749,
+      "tags": [
+        "arcade",
+        "livescript",
+        "puzzle",
+        "tetris"
+      ],
+      "version": "1.0.0"
     },
     {
       "archive": "packages/chromatic-tuner/1.0.0/chromatic-tuner-1.0.0.sopkg",
