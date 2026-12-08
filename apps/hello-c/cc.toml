@@ -1,0 +1,2 @@
+sources = ["main.c", "greeting.c"]
+output = "build/hello.elf"

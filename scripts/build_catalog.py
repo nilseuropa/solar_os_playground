@@ -11,6 +11,7 @@ import re
 import shutil
 import sys
 import tempfile
+import tomllib
 import zipfile
 
 
@@ -19,7 +20,7 @@ APPS = ROOT / "apps"
 DIST = ROOT / "dist"
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 VERSION_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
-RUNTIME_SUFFIXES = {"python": ".py", "lua": ".lua", "livescript": ".sc"}
+RUNTIME_SUFFIXES = {"python": ".py", "lua": ".lua", "livescript": ".sc", "c": ".elf"}
 REQUIRED = {
     "id",
     "name",
@@ -148,6 +149,29 @@ def package_file_bytes(path: Path) -> bytes:
     return text.replace("\r\n", "\n").encode("utf-8")
 
 
+def validate_c_project(directory: Path, entry: str) -> None:
+    project_path = directory / "cc.toml"
+    if not project_path.is_file():
+        raise ValueError(f"{directory.name}: C projects require cc.toml")
+    project = tomllib.loads(project_path.read_text(encoding="utf-8"))
+    output = project.get("output", "a.elf")
+    if not isinstance(output, str) or safe_relative(output, "cc.toml output") != entry:
+        raise ValueError(f"{directory.name}: entry must match cc.toml output")
+    sources = project.get("sources")
+    if not isinstance(sources, list) or not sources or len(sources) > 8:
+        raise ValueError(f"{directory.name}: cc.toml must list one through eight C sources")
+    source_bytes = 0
+    for source in sources:
+        if not isinstance(source, str):
+            raise ValueError(f"{directory.name}: cc.toml sources must be paths")
+        path = directory / safe_relative(source, "cc.toml source")
+        if not path.is_file():
+            raise ValueError(f"{directory.name}: C source does not exist: {source}")
+        source_bytes += len(package_file_bytes(path))
+    if source_bytes > 64 * 1024:
+        raise ValueError(f"{directory.name}: C sources exceed the 64 KiB compiler limit")
+
+
 def validate_manifest(directory: Path, category_ids: set[str]) -> dict[str, object]:
     manifest_path = directory / "manifest.json"
     if not manifest_path.is_file():
@@ -177,12 +201,14 @@ def validate_manifest(directory: Path, category_ids: set[str]) -> dict[str, obje
         raise ValueError(f"{app_id}: version must be MAJOR.MINOR.PATCH")
     runtime = manifest["runtime"]
     if not isinstance(runtime, str) or runtime not in RUNTIME_SUFFIXES:
-        raise ValueError(f"{app_id}: runtime must be python, lua or livescript")
+        raise ValueError(f"{app_id}: runtime must be python, lua, livescript or c")
     entry = safe_relative(str(manifest["entry"]), "entry")
     expected_suffix = RUNTIME_SUFFIXES[runtime]
     if not entry.endswith(expected_suffix):
         raise ValueError(f"{app_id}: entry must end in {expected_suffix}")
-    if not (directory / entry).is_file():
+    if runtime == "c":
+        validate_c_project(directory, entry)
+    elif not (directory / entry).is_file():
         raise ValueError(f"{app_id}: entry file does not exist: {entry}")
     if manifest["category"] not in category_ids:
         raise ValueError(f"{app_id}: unknown category {manifest['category']!r}")
@@ -223,6 +249,16 @@ def validate_manifest(directory: Path, category_ids: set[str]) -> dict[str, obje
 
 def write_package(directory: Path, manifest: dict[str, object], output: Path) -> None:
     files = application_files(directory)
+    runtime = manifest.get("runtime")
+    for path in files:
+        if runtime == "c" and path.suffix.lower() in {".elf", ".o", ".a"}:
+            raise ValueError(f"{directory.name}: remove compiled output {path.relative_to(directory)}")
+        if runtime == "livescript" and ".playground.bin" in path.name.lower():
+            raise ValueError(f"{directory.name}: remove compiled output {path.relative_to(directory)}")
+        if runtime == "livescript" and path.suffix.lower() == ".bin":
+            with path.open("rb") as candidate:
+                if candidate.read(4) == b"SCP1":
+                    raise ValueError(f"{directory.name}: remove compiled LiveScript {path.relative_to(directory)}")
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         manifest_bytes = (
@@ -274,7 +310,7 @@ def build(output_root: Path) -> dict[str, object]:
     apps.sort(key=lambda item: (str(item["category"]), str(item["name"]).casefold()))
     catalog = {
         "schema": "solaros.playground.catalog",
-        "schema_version": 2,
+        "schema_version": 3,
         "repository": {
             "id": "solar-os-playground",
             "name": "SolarOS Playground",
@@ -282,15 +318,13 @@ def build(output_root: Path) -> dict[str, object]:
         "categories": categories,
         "apps": apps,
     }
-    legacy_catalog = {
-        **catalog,
-        "schema_version": 1,
-        "apps": [app for app in apps if app["runtime"] != "livescript"],
-    }
-    for filename, document in (
-        ("catalog.json", legacy_catalog),
-        ("catalog-v2.json", catalog),
+    for filename, version, runtimes in (
+        ("catalog.json", 1, {"python", "lua"}),
+        ("catalog-v2.json", 2, {"python", "lua", "livescript"}),
+        ("catalog-v3.json", 3, RUNTIME_SUFFIXES),
     ):
+        document = {**catalog, "schema_version": version,
+                    "apps": [app for app in apps if app["runtime"] in runtimes]}
         (output_root / filename).write_text(
             json.dumps(document, indent=2, sort_keys=True, ensure_ascii=True) + "\n",
             encoding="utf-8",

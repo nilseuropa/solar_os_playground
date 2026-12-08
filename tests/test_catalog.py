@@ -43,12 +43,46 @@ class CatalogTest(unittest.TestCase):
                 self.assertEqual(app["sha256"], hashlib.sha256(data).hexdigest())
 
     def test_packages_contain_declared_entries(self) -> None:
-        catalog = json.loads((ROOT / "dist/catalog-v2.json").read_text())
+        catalog = json.loads((ROOT / "dist/catalog-v3.json").read_text())
         for app in catalog["apps"]:
             archive = ROOT / "dist" / app["archive"]
             with zipfile.ZipFile(archive) as package:
                 self.assertIn("manifest.json", package.namelist())
-                self.assertIn(app["entry"], package.namelist())
+                if app["runtime"] == "c":
+                    self.assertIn("cc.toml", package.namelist())
+                    self.assertNotIn(app["entry"], package.namelist())
+                else:
+                    self.assertIn(app["entry"], package.namelist())
+
+    def test_c_catalog_and_source_package(self) -> None:
+        v2 = json.loads((ROOT / "dist/catalog-v2.json").read_text())
+        v3 = json.loads((ROOT / "dist/catalog-v3.json").read_text())
+        self.assertEqual(v3["schema_version"], 3)
+        self.assertEqual(v2["apps"], [app for app in v3["apps"] if app["runtime"] != "c"])
+        app = next(app for app in v3["apps"] if app["id"] == "hello-c")
+        with zipfile.ZipFile(ROOT / "dist" / app["archive"]) as package:
+            self.assertIn("main.c", package.namelist())
+            self.assertIn("greeting.c", package.namelist())
+            self.assertFalse(any(name.endswith(".elf") for name in package.namelist()))
+
+    def test_c_project_rejects_mismatched_entry_and_prebuilt_output(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            (directory / "cc.toml").write_text('sources = ["main.c"]\noutput = "a.elf"\n')
+            (directory / "main.c").write_text("int main(void) { return 0; }\n")
+            with self.assertRaisesRegex(ValueError, "entry must match"):
+                build_catalog.validate_c_project(directory, "other.elf")
+            build_catalog.validate_c_project(directory, "a.elf")
+            (directory / "a.elf").write_bytes(b"\x7fELF")
+            with self.assertRaisesRegex(ValueError, "remove compiled output"):
+                build_catalog.write_package(directory, {"runtime": "c"}, directory / "app.sopkg")
+
+    def test_livescript_package_rejects_compiled_script(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            (directory / "hello.bin").write_bytes(b"SCP1\x00\x00\x00\x00")
+            with self.assertRaisesRegex(ValueError, "remove compiled LiveScript"):
+                build_catalog.write_package(directory, {"runtime": "livescript"}, directory / "app.sopkg")
 
     def test_packages_have_platform_independent_metadata(self) -> None:
         catalog = json.loads((ROOT / "dist/catalog-v2.json").read_text())

@@ -26,8 +26,8 @@ Fields are deliberately strict:
 | `id` | Stable lowercase identifier using letters, digits, and single dashes. |
 | `name` | User-facing application name. |
 | `version` | Application version in `MAJOR.MINOR.PATCH` form. |
-| `runtime` | `python`, `lua`, or `livescript`. |
-| `entry` | Safe relative path to the `.py`, `.lua`, or `.sc` entry script, matching the runtime. |
+| `runtime` | `python`, `lua`, `livescript`, or `c`. |
+| `entry` | Safe relative path to the `.py`, `.lua`, or `.sc` entry script, or the `.elf` output path for C. |
 | `category` | An ID declared by `categories.json`. |
 | `description` | Short catalog and details-screen description. |
 | `author` | Contributor or project name. |
@@ -46,13 +46,20 @@ including `display`, `gfx`, `cdc`, `uart`, `sd`, `i2c`, `spi`, `rtc`,
 The generator enforces the firmware's catalog sizes and text limits, creates a
 deterministic `.sopkg` ZIP, canonicalizes packaged UTF-8 text files to LF while
 preserving other assets byte for byte, and writes its exact size and SHA-256
-into `dist/catalog-v2.json`. The legacy `dist/catalog.json` includes Python
-and Lua entries so earlier versions of Playground can still load it.
+into `dist/catalog-v3.json`. Version 2 includes Python, Lua, and LiveScript.
+The legacy `dist/catalog.json` includes Python and Lua.
 
 Use `.sc` source for a LiveScript entry and declare the hardware capabilities
 the example needs. LiveScript currently requires an ESP32-S3 with PSRAM and
 the installed `livescript` package. Use `livescript check FILE.sc` on SolarOS
 to check an example before submitting it.
+
+C applications require an ESP32-S3 with PSRAM and `cc` for installation.
+Include `cc.toml` at the package root with the sources, optional include
+directories, and exact installed library dependencies. Set the manifest `entry`
+to the `output` path in `cc.toml`, which defaults to `a.elf`. Playground creates
+that ELF on the device. See [Hello C](../apps/hello-c/README.md) for a project
+example.
 
 ## Script command-line convention
 
@@ -65,4 +72,5 @@ Document the option in the application's README when it is supported. No
 manifest field is required; arguments after the application ID are forwarded
 unchanged to Python through `sys.argv` or to Lua through `arg`.
 
-LiveScript entries currently take no script arguments.
+Native C applications receive arguments through `main(argc, argv)`. LiveScript
+entries currently take no script arguments.

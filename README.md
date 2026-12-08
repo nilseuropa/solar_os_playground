@@ -1,6 +1,6 @@
 # SolarOS Playground
 
-Community Python, Lua, and LiveScript applications for SolarOS.
+Community Python, Lua, LiveScript, and C applications for SolarOS.
 
 Applications live under `apps/`, carry their own `manifest.json`, and are
 grouped into the categories declared by `categories.json`. The generated catalogs and `.sopkg` archives are consumed by the native
@@ -13,8 +13,9 @@ capability, and size contract.
 
 1. Copy one of the existing application directories.
 2. Choose a unique lowercase `id`.
-3. Set `runtime` to `python`, `lua`, or `livescript`.
-4. Put the entry script and optional assets beside `manifest.json`.
+3. Set `runtime` to `python`, `lua`, `livescript`, or `c`.
+4. Put the source and optional assets beside `manifest.json`. For C, include
+   `cc.toml` and set `entry` to its generated ELF path.
 5. Run:
 
    ```sh
@@ -26,7 +27,9 @@ capability, and size contract.
 
 `.sopkg` files are ordinary deterministic ZIP archives. Downloaded scripts run
 with the privileges of their runtime. Review LiveScript contributions as
-native code that is compiled on the device. See the [LiveScript guide](https://github.com/nilseuropa/solaros-livescript#readme).
+native code that is compiled on the device. Playground builds C and LiveScript
+applications during installation and stores the generated executables on the
+device. See the [LiveScript guide](https://github.com/nilseuropa/solaros-livescript#readme).
 
 ## Fix a failing catalog check
 
@@ -44,13 +47,14 @@ git commit -m "Regenerate catalog distribution"
 
 ## Repository URL
 
-Playground firmware with LiveScript support uses:
+Playground firmware with C support uses:
 
 ```text
-https://raw.githubusercontent.com/nilseuropa/solar_os_playground/main/dist/catalog-v2.json
+https://raw.githubusercontent.com/nilseuropa/solar_os_playground/main/dist/catalog-v3.json
 ```
 
-The generator also writes `dist/catalog.json` with the Python and Lua entries
-for earlier firmware. Both catalogs use the same archives.
+The generator also writes `dist/catalog-v2.json` for Python, Lua, and
+LiveScript, and `dist/catalog.json` for Python and Lua. All three catalogs
+reference the same source archives.
 
 Forks can generate the same layout and be selected as an alternative source.

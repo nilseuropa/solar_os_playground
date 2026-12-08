@@ -1,0 +1,1082 @@
+{
+  "apps": [
+    {
+      "archive": "packages/hex-o-spell/0.1.1/hex-o-spell-0.1.1.sopkg",
+      "author": "Marton Juhasz",
+      "category": "accessibility",
+      "description": "Accessible six-direction BLE keyboard for touchscreens and joysticks.",
+      "entry": "hex_o_spell.py",
+      "id": "hex-o-spell",
+      "min_solaros": "4.11.2",
+      "name": "Hex-O-Spell",
+      "requires": [
+        "ble",
+        "gfx"
+      ],
+      "runtime": "python",
+      "sha256": "c0a674d1aab3f347603926b58b0ea692dddaf934abfc1e1667c0f43bc91e28d4",
+      "size": 12461,
+      "tags": [
+        "accessibility",
+        "ble",
+        "joystick",
+        "keyboard",
+        "touch"
+      ],
+      "version": "0.1.1"
+    },
+    {
+      "archive": "packages/audio-basics/1.0.0/audio-basics-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "examples",
+      "description": "Learn the synth API: waveforms, envelopes, chords, a second oscillator, filtering, and glide.",
+      "entry": "audio.py",
+      "id": "audio-basics",
+      "min_solaros": "4.6.15",
+      "name": "Audio Basics (Python)",
+      "requires": [
+        "audio",
+        "psram"
+      ],
+      "runtime": "python",
+      "sha256": "b91223717dfee48c78beae2d56daf7ce2f99ece070298011329c4ba550cdfcf8",
+      "size": 4377,
+      "tags": [
+        "audio",
+        "python",
+        "synth",
+        "tutorial"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/boing/1.0.0/boing-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "examples",
+      "description": "An Amiga-inspired red and white bouncing ball in a shaded 3D grid, rendered with Jet.",
+      "entry": "boing.lua",
+      "id": "boing",
+      "min_solaros": "4.16.29",
+      "name": "Boing",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "lua",
+      "sha256": "06f42ceee50590b7fb654fbd1f32061f96fd4a6ff0a2ef5eaf0469915488a847",
+      "size": 5343,
+      "tags": [
+        "3d",
+        "amiga",
+        "audio",
+        "demo",
+        "jet",
+        "lua",
+        "synth"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/hello-c/1.0.0/hello-c-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "examples",
+      "description": "Builds and runs a two-file C project on SolarOS.",
+      "entry": "build/hello.elf",
+      "id": "hello-c",
+      "min_solaros": "4.19.4",
+      "name": "Hello C",
+      "requires": [
+        "psram"
+      ],
+      "runtime": "c",
+      "sha256": "23b870fbc6105e7e833aa71e60aaac325f587e2cfbbd14d5fd7691e588c8dea6",
+      "size": 1329,
+      "tags": [
+        "c",
+        "demo"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/hello-livescript/1.0.0/hello-livescript-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "examples",
+      "description": "Prints a greeting and demonstrates arithmetic and timing in LiveScript.",
+      "entry": "hello.sc",
+      "id": "hello-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Hello LiveScript",
+      "requires": [
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "6bc9d944928dbee90483ad2a0f14354eac353f22389486f8983659e38cea3b52",
+      "size": 975,
+      "tags": [
+        "demo",
+        "livescript"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/hello-lua/1.0.0/hello-lua-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "examples",
+      "description": "A minimal SolarOS Lua application.",
+      "entry": "main.lua",
+      "id": "hello-lua",
+      "min_solaros": "4.4.0",
+      "name": "Hello Lua",
+      "requires": [],
+      "runtime": "lua",
+      "sha256": "903acb38d28b762eba1652c5a8e7cb1b908c6b89bfd542ca3125f77510223723",
+      "size": 639,
+      "tags": [
+        "hello",
+        "starter"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/hello-python/1.0.0/hello-python-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "examples",
+      "description": "A minimal SolarOS Python application.",
+      "entry": "main.py",
+      "id": "hello-python",
+      "min_solaros": "4.4.0",
+      "name": "Hello Python",
+      "requires": [],
+      "runtime": "python",
+      "sha256": "ca79f17ae358f4efc19e70225004aebd855ef253785046fb158f19206f756571",
+      "size": 645,
+      "tags": [
+        "hello",
+        "starter"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/color-waves-livescript/1.0.0/color-waves-livescript-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "examples",
+      "description": "Draws animated waves using the primary display\u2019s dimensions and color mode.",
+      "entry": "color_waves.sc",
+      "id": "color-waves-livescript",
+      "min_solaros": "4.19.3",
+      "name": "LiveScript Color Waves",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "c376d65bf8e155ddf2a6f4e6956d1ed8f3d66cab6a3ee221283187978b05b535",
+      "size": 1082,
+      "tags": [
+        "demo",
+        "graphics",
+        "livescript"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/mandelbrot-livescript/1.0.0/mandelbrot-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin and SolarOS",
+      "category": "examples",
+      "description": "Zooms into the Mandelbrot set using a LiveScript shader and the RGB565 presenter.",
+      "entry": "mandelbrot_direct.sc",
+      "id": "mandelbrot-livescript",
+      "min_solaros": "4.19.3",
+      "name": "LiveScript Mandelbrot Zoom",
+      "requires": [
+        "gfx",
+        "psram",
+        "simd"
+      ],
+      "runtime": "livescript",
+      "sha256": "e468dd019d7041c22e3b58ba669575e962f6efbc1efa1ef0ccb6e9b7b525bc27",
+      "size": 3079,
+      "tags": [
+        "demo",
+        "graphics",
+        "livescript",
+        "shader"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/mandelbrot-lua/1.0.0/mandelbrot-lua-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "examples",
+      "description": "Renders the Mandelbrot set on the graphic display.",
+      "entry": "mandelbrot.lua",
+      "id": "mandelbrot-lua",
+      "min_solaros": "4.4.0",
+      "name": "Mandelbrot (Lua)",
+      "requires": [
+        "gfx"
+      ],
+      "runtime": "lua",
+      "sha256": "747a195aa646786ea800c07cd4261d745aa2dac3d105e3db3afeecc3bbacc036",
+      "size": 1090,
+      "tags": [
+        "fractal",
+        "graphics",
+        "lua",
+        "mandelbrot"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/mandelbrot-python/1.0.0/mandelbrot-python-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "examples",
+      "description": "Renders the Mandelbrot set on the graphic display.",
+      "entry": "mandelbrot.py",
+      "id": "mandelbrot-python",
+      "min_solaros": "4.4.0",
+      "name": "Mandelbrot (Python)",
+      "requires": [
+        "gfx"
+      ],
+      "runtime": "python",
+      "sha256": "43fc83c5448955b418641221ee3b748ceccd8f062add9ba52159cf3d60f9b6f0",
+      "size": 1499,
+      "tags": [
+        "fractal",
+        "graphics",
+        "mandelbrot",
+        "python"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/vision-basics/1.0.0/vision-basics-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "examples",
+      "description": "Learn classical vision step by step: blur, threshold, clean a mask, and find regions.",
+      "entry": "vision.py",
+      "id": "vision-basics",
+      "min_solaros": "4.16.0",
+      "name": "Vision Basics (Python)",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "python",
+      "sha256": "aa4fa563a04991d95ac8088633ae3d3d438742d46c2eb75a233620677d10c4b8",
+      "size": 48064,
+      "tags": [
+        "image",
+        "python",
+        "tutorial",
+        "vision"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/gameboy-library/1.0.4/gameboy-library-1.0.4.sopkg",
+      "author": "SolarOS",
+      "category": "games",
+      "description": "Search Homebrew Hub, view screenshots, download Game Boy homebrew ROMs, and play them with the native emulator.",
+      "entry": "gameboy_library.py",
+      "id": "gameboy-library",
+      "min_solaros": "4.13.8",
+      "name": "Game Boy Library",
+      "requires": [
+        "gfx",
+        "psram",
+        "wifi"
+      ],
+      "runtime": "python",
+      "sha256": "ab83a2ddb36653534c95cac982a710573d546ca5fdfc921560a171e50edb56c4",
+      "size": 13894,
+      "tags": [
+        "gameboy",
+        "homebrew",
+        "library",
+        "roms"
+      ],
+      "version": "1.0.4"
+    },
+    {
+      "archive": "packages/gt32-livescript/1.0.0/gt32-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "games",
+      "description": "Drive and walk through a 3D city with traffic, pedestrians, and missions.",
+      "entry": "gt32.sc",
+      "id": "gt32-livescript",
+      "min_solaros": "4.19.3",
+      "name": "GT 32",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "e09327c5252d38ffea375943f4cc11c551ba2257b80d7d653b20b40039d4bae3",
+      "size": 40540,
+      "tags": [
+        "3d",
+        "driving",
+        "gt32",
+        "livescript",
+        "sandbox"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/hearth/1.0.0/hearth-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "games",
+      "description": "Self-contained, choice-driven text adventure player for SolarOS. Visit Heyvictorfrost.com/Hearth for more info.",
+      "entry": "hearth.py",
+      "id": "hearth",
+      "min_solaros": "4.4.0",
+      "name": "Hearth",
+      "requires": [
+        "wifi"
+      ],
+      "runtime": "python",
+      "sha256": "43abf81081f57003463e66eae83e909ca5ef95d02f7f4512d5f0b17606048c23",
+      "size": 31977,
+      "tags": [
+        "game",
+        "player",
+        "story",
+        "text adventure",
+        "tui"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/snake-lua/1.0.0/snake-lua-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "games",
+      "description": "Classic Snake with keyboard controls, sound, and scalable graphics.",
+      "entry": "snake.lua",
+      "id": "snake-lua",
+      "min_solaros": "4.4.0",
+      "name": "Snake (Lua)",
+      "requires": [
+        "audio",
+        "gfx"
+      ],
+      "runtime": "lua",
+      "sha256": "1bc64c6596fbc68051c919300d881c75809b2835f98ef0478db1f2c8671ab0ac",
+      "size": 2711,
+      "tags": [
+        "arcade",
+        "game",
+        "lua",
+        "snake"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/snake-python/1.0.0/snake-python-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "games",
+      "description": "Classic Snake with keyboard controls, sound, and scalable graphics.",
+      "entry": "snake.py",
+      "id": "snake-python",
+      "min_solaros": "4.4.0",
+      "name": "Snake (Python)",
+      "requires": [
+        "audio",
+        "gfx"
+      ],
+      "runtime": "python",
+      "sha256": "287fe7ea2cc5ad33c1929408e1734d0a219faaf53e8ae66bd9fc19917f0cf8d3",
+      "size": 2642,
+      "tags": [
+        "arcade",
+        "game",
+        "python",
+        "snake"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/sokoban/1.1.0/sokoban-1.1.0.sopkg",
+      "author": "SolarOS",
+      "category": "games",
+      "description": "Turn-based box-pushing puzzles designed for reflective displays.",
+      "entry": "sokoban.lua",
+      "id": "sokoban",
+      "min_solaros": "4.6.7",
+      "name": "Sokoban",
+      "requires": [
+        "gfx"
+      ],
+      "runtime": "lua",
+      "sha256": "a43d9775b3923ae4e05c2a53847a3769b9d30356905efa2851dee93c77494607",
+      "size": 4199,
+      "tags": [
+        "boxes",
+        "e-paper",
+        "lua",
+        "puzzle",
+        "sokoban"
+      ],
+      "version": "1.1.0"
+    },
+    {
+      "archive": "packages/tetris-livescript/1.0.0/tetris-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "games",
+      "description": "Fit falling blocks together to clear rows and advance through levels.",
+      "entry": "tetris.sc",
+      "id": "tetris-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Tetris",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "81abae68d8bf44d5ee3cab966f5c55ae4881ef1f269feea7c649d40e6ae8e391",
+      "size": 5749,
+      "tags": [
+        "arcade",
+        "livescript",
+        "puzzle",
+        "tetris"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/chromatic-tuner/1.0.0/chromatic-tuner-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "music",
+      "description": "Shows the nearest chromatic note and tuning deviation in cents.",
+      "entry": "tuner.py",
+      "id": "chromatic-tuner",
+      "min_solaros": "4.8.9",
+      "name": "Chromatic Tuner",
+      "requires": [
+        "audio_input",
+        "gfx"
+      ],
+      "runtime": "python",
+      "sha256": "7f7b8d5b4abd638563bbc18e75219978b1441ad07337905fc73bce9fec721c55",
+      "size": 6365,
+      "tags": [
+        "audio",
+        "chromatic",
+        "music",
+        "pitch",
+        "tuner"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/formulas/1.0.0/formulas-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "science",
+      "description": "Browse and calculate practical scientific formulas in coherent SI units.",
+      "entry": "formulas.py",
+      "id": "formulas",
+      "min_solaros": "4.4.0",
+      "name": "Formulas",
+      "requires": [
+        "gfx"
+      ],
+      "runtime": "python",
+      "sha256": "0bc5f1b61587e82fda2b6b117010c0ba2236acbc6417bde5189112286aa93c7f",
+      "size": 15085,
+      "tags": [
+        "calculator",
+        "equations",
+        "formulas",
+        "reference",
+        "science",
+        "si"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/triangle-solver/1.0.0/triangle-solver-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "science",
+      "description": "Solve triangle side lengths and internal angles from any three valid measurements.",
+      "entry": "triangle.lua",
+      "id": "triangle-solver",
+      "min_solaros": "4.4.0",
+      "name": "Triangle Solver",
+      "requires": [
+        "gfx"
+      ],
+      "runtime": "lua",
+      "sha256": "5986ae138473d45316f83a721943f4eb15cedc29b918c322aa8498e20e3f208f",
+      "size": 4869,
+      "tags": [
+        "angles",
+        "geometry",
+        "science",
+        "triangle",
+        "trigonometry"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/unit-converter/1.0.0/unit-converter-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "science",
+      "description": "Convert common SI measurements to Imperial units and back.",
+      "entry": "unit_converter.py",
+      "id": "unit-converter",
+      "min_solaros": "4.4.0",
+      "name": "Unit Converter",
+      "requires": [
+        "gfx"
+      ],
+      "runtime": "python",
+      "sha256": "f9d5bceded4b475e64500243b091550c57ec4f1430b04b1b63467641ec87c6d2",
+      "size": 5456,
+      "tags": [
+        "calculator",
+        "conversion",
+        "imperial",
+        "science",
+        "si",
+        "units"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/bluesky/1.3.1/bluesky-1.3.1.sopkg",
+      "author": "Victor Khaze",
+      "category": "social",
+      "description": "Text Bluesky client with timelines, threads, profiles, interactions, posting, and direct messages.",
+      "entry": "bluesky.py",
+      "id": "bluesky",
+      "min_solaros": "4.8.4",
+      "name": "BlueSky",
+      "requires": [
+        "wifi"
+      ],
+      "runtime": "python",
+      "sha256": "3619a9ddfd850752390fae4f9f6334d577e5fe6fd89adb0dead941c7a1979105",
+      "size": 12531,
+      "tags": [
+        "atproto",
+        "bluesky",
+        "messages",
+        "social",
+        "tui"
+      ],
+      "version": "1.3.1"
+    },
+    {
+      "archive": "packages/cyberspace/1.1.0/cyberspace-1.1.0.sopkg",
+      "author": "SolarOS",
+      "category": "social",
+      "description": "Human-operated TUI client for Cyberspace social, journal, mail, and chat workflows.",
+      "entry": "main.py",
+      "id": "cyberspace",
+      "min_solaros": "4.8.9",
+      "name": "Cyberspace",
+      "requires": [
+        "wifi"
+      ],
+      "runtime": "python",
+      "sha256": "2d7a64958d1e1f3ed36a8fe48c95abf74cf5babaa992c3266dc71094fdef0a5e",
+      "size": 37687,
+      "tags": [
+        "chat",
+        "cyberspace",
+        "social",
+        "tui"
+      ],
+      "version": "1.1.0"
+    },
+    {
+      "archive": "packages/addressbook/1.1.0/addressbook-1.1.0.sopkg",
+      "author": "Victor Khaze",
+      "category": "utilities",
+      "description": "Searchable graphical personal address book with phone numbers, email addresses, handles, addresses, websites, and notes.",
+      "entry": "addressbook.py",
+      "id": "addressbook",
+      "min_solaros": "4.8.4",
+      "name": "Address Book",
+      "requires": [
+        "gfx"
+      ],
+      "runtime": "python",
+      "sha256": "862677b35fd6e0c11f541ab58e33512a6391f70649e1de30e0312123f952176c",
+      "size": 12113,
+      "tags": [
+        "address-book",
+        "contacts",
+        "offline",
+        "organization",
+        "people"
+      ],
+      "version": "1.1.0"
+    },
+    {
+      "archive": "packages/ble-keyboard/0.1.1/ble-keyboard-0.1.1.sopkg",
+      "author": "SolarOS",
+      "category": "utilities",
+      "description": "Forward a local keyboard to a paired BLE host with a live transmission log.",
+      "entry": "ble_keyboard.py",
+      "id": "ble-keyboard",
+      "min_solaros": "4.16.3",
+      "name": "BLE Keyboard",
+      "requires": [
+        "ble"
+      ],
+      "runtime": "python",
+      "sha256": "7ae6d23b2eafa905d45be954b69c2d49c7a3b40d57a7d88a1987aff3257140ec",
+      "size": 8829,
+      "tags": [
+        "ble",
+        "keyboard",
+        "tui"
+      ],
+      "version": "0.1.1"
+    },
+    {
+      "archive": "packages/calendar/1.1.0/calendar-1.1.0.sopkg",
+      "author": "Victor Khaze",
+      "category": "utilities",
+      "description": "Offline graphical calendar with recurring events, reminders, ICS subscriptions, search, and import and export.",
+      "entry": "calendar.py",
+      "id": "calendar",
+      "min_solaros": "4.8.4",
+      "name": "Calendar",
+      "requires": [
+        "gfx",
+        "wifi"
+      ],
+      "runtime": "python",
+      "sha256": "645095c25d0034e43256588d56e275577a76dfeeb82cfee630ba772b23bc6c55",
+      "size": 25526,
+      "tags": [
+        "agenda",
+        "calendar",
+        "ics",
+        "offline",
+        "organization",
+        "subscriptions"
+      ],
+      "version": "1.1.0"
+    },
+    {
+      "archive": "packages/control-center/1.1.4/control-center-1.1.4.sopkg",
+      "author": "Victor Khaze",
+      "category": "utilities",
+      "description": "Graphical SolarOS status, job, Wi-Fi, storage, and hardware controls using native system APIs.",
+      "entry": "control_center.py",
+      "id": "control-center",
+      "min_solaros": "4.8.4",
+      "name": "Control Center",
+      "requires": [
+        "gfx"
+      ],
+      "runtime": "python",
+      "sha256": "490b324a95e4a18892566e970284b2842fe39566caa704f6bc3d062042d39f09",
+      "size": 8007,
+      "tags": [
+        "device",
+        "jobs",
+        "offline",
+        "settings",
+        "status",
+        "system"
+      ],
+      "version": "1.1.4"
+    },
+    {
+      "archive": "packages/copyparty/1.8.0/copyparty-1.8.0.sopkg",
+      "author": "Victor Khaze",
+      "category": "utilities",
+      "description": "Save and browse copyparty servers, download files and folders, and upload small files.",
+      "entry": "copyparty.py",
+      "id": "copyparty",
+      "min_solaros": "4.8.4",
+      "name": "copyparty Client",
+      "requires": [
+        "wifi"
+      ],
+      "runtime": "python",
+      "sha256": "f46a3ab6466056a499c2214fa5c250d6e76ac510ff87d646a33a4fe46b8f954d",
+      "size": 16443,
+      "tags": [
+        "copyparty",
+        "download",
+        "files",
+        "storage",
+        "upload"
+      ],
+      "version": "1.8.0"
+    },
+    {
+      "archive": "packages/flint/1.4.1/flint-1.4.1.sopkg",
+      "author": "Victor Khaze",
+      "category": "utilities",
+      "description": "Offline Markdown vault with wiki links, backlinks, daily notes, tags, search, favorites, and full-document editing.",
+      "entry": "flint.py",
+      "id": "flint",
+      "min_solaros": "4.8.4",
+      "name": "Flint",
+      "requires": [
+        "gfx"
+      ],
+      "runtime": "python",
+      "sha256": "caff73dadd66ee1377e58d4864fbbf87fb2a8d0606c069d5ccb70f9b2d25b464",
+      "size": 24627,
+      "tags": [
+        "daily-notes",
+        "knowledge-base",
+        "markdown",
+        "notes",
+        "offline"
+      ],
+      "version": "1.4.1"
+    },
+    {
+      "archive": "packages/flint-tui/1.4.1/flint-tui-1.4.1.sopkg",
+      "author": "Victor Khaze",
+      "category": "utilities",
+      "description": "Text-based offline Markdown vault with wiki links, daily notes, search, and a line-based editor.",
+      "entry": "flint.py",
+      "id": "flint-tui",
+      "min_solaros": "4.8.4",
+      "name": "Flint TUI",
+      "requires": [],
+      "runtime": "python",
+      "sha256": "92fe648c6347bc7f59faf8e246bfb8d9e2c06e2d508c08ca95beb6ef04929678",
+      "size": 23779,
+      "tags": [
+        "daily-notes",
+        "knowledge-base",
+        "markdown",
+        "notes",
+        "offline"
+      ],
+      "version": "1.4.1"
+    },
+    {
+      "archive": "packages/home-assistant/1.0.0/home-assistant-1.0.0.sopkg",
+      "author": "LocallyRemote",
+      "category": "utilities",
+      "description": "Control and monitor Home Assistant lights, fans, energy, and temperature sensors from the graphic display.",
+      "entry": "ha.py",
+      "id": "home-assistant",
+      "min_solaros": "4.8.4",
+      "name": "Home Assistant",
+      "requires": [
+        "gfx",
+        "wifi"
+      ],
+      "runtime": "python",
+      "sha256": "cb6127925d33e54d4d340560770880f94020ffcbc12b3994ae4921027fa19e3b",
+      "size": 5459,
+      "tags": [
+        "automation",
+        "home-assistant",
+        "iot",
+        "lights",
+        "smart-home"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/launcher-builder/1.0.0/launcher-builder-1.0.0.sopkg",
+      "author": "Victor Khaze",
+      "category": "utilities",
+      "description": "Graphical editor for SolarOS launcher grids, apps, commands, labels, and native icons.",
+      "entry": "launcher_builder.py",
+      "id": "launcher-builder",
+      "min_solaros": "4.8.4",
+      "name": "Launcher Builder",
+      "requires": [
+        "gfx"
+      ],
+      "runtime": "python",
+      "sha256": "36d394b76e19ff24a7452ec64bd615d5742ade24db794dd24b5fe4497431ffe0",
+      "size": 12384,
+      "tags": [
+        "configuration",
+        "gfx",
+        "icons",
+        "launcher",
+        "utilities"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/opds/1.0.2/opds-1.0.2.sopkg",
+      "author": "Victor Khaze",
+      "category": "utilities",
+      "description": "Browse and search OPDS book catalogs, keep a reading list, and download Reader-compatible books.",
+      "entry": "opds.py",
+      "id": "opds",
+      "min_solaros": "4.13.6",
+      "name": "OPDS Browser",
+      "requires": [
+        "wifi"
+      ],
+      "runtime": "python",
+      "sha256": "211c2f1fbc9ca383ef17c7e1e407414db0fbf97926d34fce7128ea831472546d",
+      "size": 11449,
+      "tags": [
+        "books",
+        "ebooks",
+        "kavita",
+        "library",
+        "opds"
+      ],
+      "version": "1.0.2"
+    },
+    {
+      "archive": "packages/photo-album/1.0.0/photo-album-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "utilities",
+      "description": "Turn a folder of photos into a digital picture frame with an adjustable slideshow interval.",
+      "entry": "album.py",
+      "id": "photo-album",
+      "min_solaros": "4.13.9",
+      "name": "Photo Album",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "python",
+      "sha256": "123cf9224cfd188c7c6215c27f84db8edd5c60a6c9da346247fae9921b8e1f28",
+      "size": 4384,
+      "tags": [
+        "images",
+        "photos",
+        "picture frame",
+        "slideshow"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/qr-share/1.0.0/qr-share-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "utilities",
+      "description": "Show an SSH public key, text, or a small file as a scannable QR code.",
+      "entry": "qrshare.py",
+      "id": "qr-share",
+      "min_solaros": "4.6.8",
+      "name": "QR Share",
+      "requires": [
+        "gfx"
+      ],
+      "runtime": "python",
+      "sha256": "4af4872a2c68445a4dd23920b792059e66684ca91c86be8b98ef6a6039a896d0",
+      "size": 5663,
+      "tags": [
+        "e-paper",
+        "qr",
+        "share",
+        "ssh",
+        "utility"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/rss/1.3.0/rss-1.3.0.sopkg",
+      "author": "Victor Khaze",
+      "category": "utilities",
+      "description": "Offline-first RSS and Atom reader with aggregate, per-feed, and cached article views.",
+      "entry": "rss.py",
+      "id": "rss",
+      "min_solaros": "4.13.6",
+      "name": "RSS Reader",
+      "requires": [
+        "wifi"
+      ],
+      "runtime": "python",
+      "sha256": "a219bbcc337cc0a59e02239ae637540dbfa203b025ffa6ee09e7f8cefe5b05bc",
+      "size": 12367,
+      "tags": [
+        "atom",
+        "feeds",
+        "news",
+        "offline",
+        "rss"
+      ],
+      "version": "1.3.0"
+    },
+    {
+      "archive": "packages/sollama/1.0.0/sollama-1.0.0.sopkg",
+      "author": "LowFlowIO",
+      "category": "utilities",
+      "description": "Local Ollama server chat, model select, save chats to mSD, edit/resend prompts, etc.",
+      "entry": "sollama.py",
+      "id": "sollama",
+      "min_solaros": "4.16.0",
+      "name": "Sollama",
+      "requires": [
+        "wifi"
+      ],
+      "runtime": "python",
+      "sha256": "a5a60a2c3f2aab7d5f65e63127568965d434fa1f7df8cfeea280e86307aa84ee",
+      "size": 8156,
+      "tags": [
+        "ai",
+        "chat",
+        "llm",
+        "local",
+        "ollama",
+        "private",
+        "tui"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/today/1.2.0/today-1.2.0.sopkg",
+      "author": "Victor Khaze",
+      "category": "utilities",
+      "description": "A friendly offline daily overview of tasks, calendar events, recent notes, and unread feeds.",
+      "entry": "today.py",
+      "id": "today",
+      "min_solaros": "4.8.4",
+      "name": "Today Dashboard",
+      "requires": [
+        "gfx"
+      ],
+      "runtime": "python",
+      "sha256": "6bab78ae102e10e2a5aa52ed4e39f3fadc3ab80030e685d050f2f1c21982af09",
+      "size": 8390,
+      "tags": [
+        "calendar",
+        "dashboard",
+        "offline",
+        "organization",
+        "rss",
+        "tasks"
+      ],
+      "version": "1.2.0"
+    },
+    {
+      "archive": "packages/todo/1.1.2/todo-1.1.2.sopkg",
+      "author": "Victor Khaze",
+      "category": "utilities",
+      "description": "Graphical task lists with projects, recurring tasks, completion history, and exports.",
+      "entry": "todo.py",
+      "id": "todo",
+      "min_solaros": "4.8.4",
+      "name": "Todo List",
+      "requires": [
+        "gfx"
+      ],
+      "runtime": "python",
+      "sha256": "b3228c88e837116996967255421306bbc0dcfd3bcf197c7471002a6e1093ba2b",
+      "size": 14498,
+      "tags": [
+        "offline",
+        "organization",
+        "projects",
+        "tasks",
+        "todo"
+      ],
+      "version": "1.1.2"
+    },
+    {
+      "archive": "packages/weather/1.0.0/weather-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "utilities",
+      "description": "Shows local conditions and Open-Meteo temperature and precipitation forecasts.",
+      "entry": "weather.py",
+      "id": "weather",
+      "min_solaros": "4.8.4",
+      "name": "Weather",
+      "requires": [
+        "gfx",
+        "wifi"
+      ],
+      "runtime": "python",
+      "sha256": "28d80b06fc11a29c19caed96a6887dc5f9f3b5cd8afc13d94445b8a7bb9803f4",
+      "size": 8060,
+      "tags": [
+        "forecast",
+        "open-meteo",
+        "sensors",
+        "weather"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/wikipedia/1.0.3/wikipedia-1.0.3.sopkg",
+      "author": "Victor Khaze",
+      "category": "utilities",
+      "description": "Fast text Wikipedia reader with search, link hopping, bookmarks, cache, and an offline library.",
+      "entry": "wikipedia.py",
+      "id": "wikipedia",
+      "min_solaros": "4.8.4",
+      "name": "Wikipedia Reader",
+      "requires": [
+        "wifi"
+      ],
+      "runtime": "python",
+      "sha256": "f22430dbdb250b7845da33d28b42f92950062301e7d8304f6efe3a817fe33c6c",
+      "size": 12636,
+      "tags": [
+        "encyclopedia",
+        "offline",
+        "reader",
+        "reference",
+        "wikipedia"
+      ],
+      "version": "1.0.3"
+    }
+  ],
+  "categories": [
+    {
+      "id": "games",
+      "order": 10,
+      "title": "Games"
+    },
+    {
+      "id": "music",
+      "order": 15,
+      "title": "Music"
+    },
+    {
+      "id": "social",
+      "order": 18,
+      "title": "Social"
+    },
+    {
+      "id": "accessibility",
+      "order": 19,
+      "title": "Accessibility"
+    },
+    {
+      "id": "utilities",
+      "order": 20,
+      "title": "Utilities"
+    },
+    {
+      "id": "science",
+      "order": 25,
+      "title": "Science"
+    },
+    {
+      "id": "hacking",
+      "order": 30,
+      "title": "Hacking"
+    },
+    {
+      "id": "development",
+      "order": 40,
+      "title": "Development"
+    },
+    {
+      "id": "examples",
+      "order": 50,
+      "title": "Examples"
+    }
+  ],
+  "repository": {
+    "id": "solar-os-playground",
+    "name": "SolarOS Playground"
+  },
+  "schema": "solaros.playground.catalog",
+  "schema_version": 3
+}

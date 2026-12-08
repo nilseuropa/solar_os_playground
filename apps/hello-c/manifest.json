@@ -1,0 +1,13 @@
+{
+  "id": "hello-c",
+  "name": "Hello C",
+  "version": "1.0.0",
+  "runtime": "c",
+  "entry": "build/hello.elf",
+  "category": "examples",
+  "description": "Builds and runs a two-file C project on SolarOS.",
+  "author": "SolarOS",
+  "min_solaros": "4.19.4",
+  "tags": ["c", "demo"],
+  "requires": ["psram"]
+}
