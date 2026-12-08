@@ -1,0 +1,34 @@
+# Ironforge
+
+A first-person shooter with the technology of the mid-90s: a grid of cells, each with its own floor and ceiling height, stairs, ledges, pits, the sky, textured floors and ceilings, lighting per cell, doors, a key and an exit switch. Original level and monsters.
+
+The monster, face, weapon, pickup and title art in `ironforge.wad` comes from the Freedoom project under its BSD licence (`ironforge-freedoom-COPYING.txt`). This is the biggest script in the catalog: compiling it takes several minutes.
+
+Requires SolarOS 4.19.3 or later on an ESP32-S3 with PSRAM, native module
+support, a display of 800x480 (the MaTouch 7-inch panel's frame buffer), a
+keyboard, and LiveScript 0.8.0 or later. LiveScript compiles the game when
+it starts.
+
+```text
+pkg install livescript
+playground refresh
+```
+
+Press `q` when the catalog refresh finishes, then install and run the game.
+
+```text
+playground install ironforge-livescript
+playground run ironforge-livescript
+```
+
+Playground installs `ironforge.wad` beside `ironforge.sc`, where LiveScript loads it
+before the game starts. Keep the two files together if you copy the game to
+another directory.
+
+- Arrow keys or Z/Q/S/D to walk and turn.
+- Space to fire (hold for more) and to start a game; E or Enter to use a door or the exit switch.
+- G or Tab for the next weapon, Escape to quit. Ctrl+C to exit.
+
+Yves Bazin wrote Ironforge for ESPLiveScript; it comes from solarOSmatouch's
+examples, unchanged but for the colour byte order.
+[LiveScript source](https://github.com/hpwit/solaros-livescript/blob/main/examples/ironforge.sc) · [MIT license](LICENSE)

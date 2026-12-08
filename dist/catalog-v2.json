@@ -254,6 +254,54 @@
       "version": "1.0.0"
     },
     {
+      "archive": "packages/driftwing-livescript/1.0.0/driftwing-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "games",
+      "description": "Fly a courier plane through gates over an endless voxel landscape of four island regions.",
+      "entry": "driftwing.sc",
+      "id": "driftwing-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Driftwing",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "b711721158f9ac60aa157bc2d871d879a228eacbbe8966f1bd73c19496de0a63",
+      "size": 1396236,
+      "tags": [
+        "3d",
+        "flying",
+        "livescript",
+        "voxel"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/gameboy-livescript/1.0.0/gameboy-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "games",
+      "description": "An emulator of the original Game Boy written in LiveScript; plays the .gb cartridges found on the device.",
+      "entry": "gameboy.sc",
+      "id": "gameboy-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Game Boy Emulator",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "8b99b69015a21bd8a48209381ac1cf890f09cdb616e2f46f86ab53b7fa5019e8",
+      "size": 10889,
+      "tags": [
+        "emulator",
+        "gameboy",
+        "livescript",
+        "retro"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "archive": "packages/gameboy-library/1.0.4/gameboy-library-1.0.4.sopkg",
       "author": "SolarOS",
       "category": "games",
@@ -324,6 +372,122 @@
         "story",
         "text adventure",
         "tui"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/ironforge-livescript/1.0.0/ironforge-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "games",
+      "description": "A first-person shooter with stairs, ledges, doors, keys and monsters, in the style of the mid-90s.",
+      "entry": "ironforge.sc",
+      "id": "ironforge-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Ironforge",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "4e79a8763dcd67a2a7e3d49e5eb633cb3cb0624a30cf987f26c521105f44fcbe",
+      "size": 124020,
+      "tags": [
+        "3d",
+        "fps",
+        "livescript",
+        "shooter"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/lumenfall-livescript/1.0.0/lumenfall-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "games",
+      "description": "A side-scrolling platform game: carry a lantern through four darkened lands and free them from their guardians.",
+      "entry": "lumenfall.sc",
+      "id": "lumenfall-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Lumenfall",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "94dce7f046edb6bb593132b0ebc3b3be2f9e7694317ba6c7fcbce33f6ac8373f",
+      "size": 281810,
+      "tags": [
+        "livescript",
+        "platformer",
+        "retro"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/mazechase-livescript/1.0.0/mazechase-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "games",
+      "description": "Eat every dot of the maze while four drones hunt you, each in its own way.",
+      "entry": "mazechase.sc",
+      "id": "mazechase-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Maze Chase",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "8e36c359da589f01841c82a1d4d5e5dd0caedc65b8d3082845bf6260f07854cd",
+      "size": 10461,
+      "tags": [
+        "arcade",
+        "livescript",
+        "maze"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/neonracer-livescript/1.0.0/neonracer-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "games",
+      "description": "An anti-gravity race against three rivals over three laps of a neon track at sunset.",
+      "entry": "neonracer.sc",
+      "id": "neonracer-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Neon Racer",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "8dce102f4111ad14eb7e731443829520aa96243fd5c289133c58e61b47803606",
+      "size": 11612,
+      "tags": [
+        "3d",
+        "livescript",
+        "racing"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/prismbreak-livescript/1.0.0/prismbreak-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "games",
+      "description": "A brick breaker with patterned bricks, power-up capsules and five layouts that come back faster.",
+      "entry": "prismbreak.sc",
+      "id": "prismbreak-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Prism Break",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "de835a2751e54e5d5dfd100025f212d02ce8dc8421d30fd0a06ca07c5e937d00",
+      "size": 10182,
+      "tags": [
+        "arcade",
+        "breakout",
+        "livescript"
       ],
       "version": "1.0.0"
     },
@@ -420,6 +584,76 @@
         "livescript",
         "puzzle",
         "tetris"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/valmora-livescript/1.0.0/valmora-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "games",
+      "description": "A top-down role-playing adventure: towns, torch-lit dungeons, three crown shards and a sorcerer.",
+      "entry": "valmora.sc",
+      "id": "valmora-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Valmora",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "eddd991e9ec1c372e7276172874a4f652dbb36b1aefe3f7bf8b5b7fbd20d25e0",
+      "size": 83458,
+      "tags": [
+        "adventure",
+        "livescript",
+        "rpg"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/vault13h-livescript/1.0.0/vault13h-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "games",
+      "description": "A first-person maze shooter in 256 VGA colours: reach the exit past the drones guarding the vault.",
+      "entry": "vault13h.sc",
+      "id": "vault13h-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Vault 13H",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "335d20cc9aa33e0184c484e4cf012d9b3caa09392ec541e4798b7197af4670ce",
+      "size": 14741,
+      "tags": [
+        "3d",
+        "fps",
+        "livescript",
+        "shooter"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/wickwire-livescript/1.0.0/wickwire-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "games",
+      "description": "A 3D platform game: a clockwork fox climbs a haunted keep to face the Bell-Wraith.",
+      "entry": "wickwire.sc",
+      "id": "wickwire-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Wickwire",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "16664af25bed52735861469386310734709a36bbc6b32fbbed1de20ab1a677b0",
+      "size": 156585,
+      "tags": [
+        "3d",
+        "livescript",
+        "platformer"
       ],
       "version": "1.0.0"
     },

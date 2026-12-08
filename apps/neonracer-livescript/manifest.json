@@ -1,0 +1,20 @@
+{
+  "id": "neonracer-livescript",
+  "name": "Neon Racer",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "neonracer.sc",
+  "category": "games",
+  "description": "An anti-gravity race against three rivals over three laps of a neon track at sunset.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.3",
+  "tags": [
+    "3d",
+    "livescript",
+    "racing"
+  ],
+  "requires": [
+    "gfx",
+    "psram"
+  ]
+}

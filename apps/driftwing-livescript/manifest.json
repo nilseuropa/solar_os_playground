@@ -1,0 +1,21 @@
+{
+  "id": "driftwing-livescript",
+  "name": "Driftwing",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "driftwing.sc",
+  "category": "games",
+  "description": "Fly a courier plane through gates over an endless voxel landscape of four island regions.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.3",
+  "tags": [
+    "3d",
+    "flying",
+    "livescript",
+    "voxel"
+  ],
+  "requires": [
+    "gfx",
+    "psram"
+  ]
+}

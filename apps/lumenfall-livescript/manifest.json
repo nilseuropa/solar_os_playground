@@ -1,0 +1,20 @@
+{
+  "id": "lumenfall-livescript",
+  "name": "Lumenfall",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "lumenfall.sc",
+  "category": "games",
+  "description": "A side-scrolling platform game: carry a lantern through four darkened lands and free them from their guardians.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.3",
+  "tags": [
+    "livescript",
+    "platformer",
+    "retro"
+  ],
+  "requires": [
+    "gfx",
+    "psram"
+  ]
+}

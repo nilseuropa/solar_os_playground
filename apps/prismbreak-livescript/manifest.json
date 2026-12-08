@@ -1,0 +1,20 @@
+{
+  "id": "prismbreak-livescript",
+  "name": "Prism Break",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "prismbreak.sc",
+  "category": "games",
+  "description": "A brick breaker with patterned bricks, power-up capsules and five layouts that come back faster.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.3",
+  "tags": [
+    "arcade",
+    "breakout",
+    "livescript"
+  ],
+  "requires": [
+    "gfx",
+    "psram"
+  ]
+}

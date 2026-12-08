@@ -1,0 +1,20 @@
+{
+  "id": "valmora-livescript",
+  "name": "Valmora",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "valmora.sc",
+  "category": "games",
+  "description": "A top-down role-playing adventure: towns, torch-lit dungeons, three crown shards and a sorcerer.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.3",
+  "tags": [
+    "adventure",
+    "livescript",
+    "rpg"
+  ],
+  "requires": [
+    "gfx",
+    "psram"
+  ]
+}
