@@ -1,0 +1,13 @@
+{
+  "id": "bl3d",
+  "name": "BL3D",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "bl3d.sc",
+  "category": "games",
+  "description": "Rotate falling polycubes in three dimensions and fill entire layers to clear the well.",
+  "author": "SolarOS",
+  "min_solaros": "4.19.3",
+  "tags": ["3d", "arcade", "livescript", "puzzle"],
+  "requires": ["gfx", "psram"]
+}
