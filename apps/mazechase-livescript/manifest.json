@@ -1,7 +1,7 @@
 {
   "id": "mazechase-livescript",
   "name": "Maze Chase",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "runtime": "livescript",
   "entry": "mazechase.sc",
   "category": "games",

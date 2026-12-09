@@ -1,7 +1,7 @@
 {
   "id": "prismbreak-livescript",
   "name": "Prism Break",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "runtime": "livescript",
   "entry": "prismbreak.sc",
   "category": "games",

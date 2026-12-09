@@ -27,8 +27,8 @@
 // builds it from tools/textures.py, geometry.py and levels.py.
 //
 // Keys
-//   up / down (Z S, W)        run forward, step back
-//   left / right (Q D, A)     turn (the camera follows behind)
+//   Up/Down or W/S           run forward, step back
+//   Left/Right or A/D        turn (the camera follows behind)
 //   Space or K                jump; again in the air: a second, smaller jump
 //   F or J                    spin: breaks crates, knocks ghosts and bombs away
 //   Enter                     pause
@@ -137,12 +137,10 @@ uint16_t canvas[SW * SH];
 #define MAXLIST 7200
 
 // keys as readKey()/keyHeld() give them
-#define KEY_UP 122
-#define KEY_LEFT 113
-#define KEY_DOWN 115
-#define KEY_RIGHT 100
-#define KEY_W 119
-#define KEY_A 97
+#define KEY_UP 128
+#define KEY_DOWN 129
+#define KEY_LEFT 130
+#define KEY_RIGHT 131
 #define KEY_K 107
 #define KEY_F 102
 #define KEY_J 106
@@ -4779,10 +4777,10 @@ void readKeys()
          pixelMode = 3 - pixelMode;
       k = getKey();
    }
-   kUp = held(KEY_UP, KEY_W);
-   kDown = held(KEY_DOWN, 0);
-   kLeft = held(KEY_LEFT, KEY_A);
-   kRight = held(KEY_RIGHT, 0);
+   kUp = held(KEY_UP, 'w');
+   kDown = held(KEY_DOWN, 's');
+   kLeft = held(KEY_LEFT, 'a');
+   kRight = held(KEY_RIGHT, 'd');
    kJump = held(KEY_SPACE, KEY_K);
    kSpin = held(KEY_F, KEY_J);
 }
@@ -4873,7 +4871,7 @@ int title()
       centreText("in the game: M switches", 220);
       presentCanvas(canvas, SW, SH, pixelMode == 2);
       int k = getKey();
-      if (k == KEY_UP || k == KEY_W || k == KEY_DOWN)
+      if (k == KEY_UP || k == KEY_DOWN || k == 'w' || k == 's')
          menuChoice = 1 - menuChoice;
       if (k == KEY_ENTER || k == KEY_SPACE)
       {
@@ -5087,6 +5085,7 @@ void newGame()
 
 int main()
 {
+   usePhysicalKeys();
    swapColorBytes(1);
    if (wadLoaded == 0)
    {

@@ -24,8 +24,8 @@
 // distance fades into the haze.
 //
 // Keys
-//   left / right (Q D, A)   bank and turn
-//   up / down (Z S, W)      climb, dive
+//   Left/Right or A/D       bank and turn
+//   Up/Down or W/S          climb, dive
 //   Space (K)               boost (the gauge refills)
 //   C                       the camera: chase, far, high, low
 //   U / J                   tilt the camera up, down
@@ -59,12 +59,10 @@ uint16_t canvas[SW * SH];
 #define MAXBIRDS 10
 #define MAXP 80
 
-#define KEY_UP 122
-#define KEY_LEFT 113
-#define KEY_DOWN 115
-#define KEY_RIGHT 100
-#define KEY_W 119
-#define KEY_A 97
+#define KEY_UP 128
+#define KEY_DOWN 129
+#define KEY_LEFT 130
+#define KEY_RIGHT 131
 #define KEY_K 107
 #define KEY_M 109
 #define KEY_P 112
@@ -2364,10 +2362,10 @@ void readKeys()
       }
       k = getKey();
    }
-   kUp = held(KEY_UP, KEY_W);
-   kDown = held(KEY_DOWN, 0);
-   kLeft = held(KEY_LEFT, KEY_A);
-   kRight = held(KEY_RIGHT, 0);
+   kUp = held(KEY_UP, 'w');
+   kDown = held(KEY_DOWN, 's');
+   kLeft = held(KEY_LEFT, 'a');
+   kRight = held(KEY_RIGHT, 'd');
    kBoost = held(KEY_SPACE, KEY_K);
    if (autoPilot == 1 && nextGate < nGates)
       steerToGate();
@@ -2469,11 +2467,11 @@ int title()
       centreText("in the game: M screen  C camera  U/J tilt", 225);
       presentCanvas(canvas, SW, SH, pixelMode == 2);
       int k = getKey();
-      if (k == KEY_UP || k == KEY_W)
+      if (k == KEY_UP || k == 'w')
          menuRow = (menuRow + 7) % 8;
-      if (k == KEY_DOWN)
+      if (k == KEY_DOWN || k == 's')
          menuRow = (menuRow + 1) % 8;
-      if (k == KEY_LEFT || k == KEY_RIGHT || k == KEY_A)
+      if (k == KEY_LEFT || k == KEY_RIGHT || k == 'a' || k == 'd')
          modeChoice = 1 - modeChoice;
       if (k == KEY_ENTER || k == KEY_SPACE)
       {
@@ -2681,6 +2679,7 @@ int fly(int n)
 
 int main()
 {
+   usePhysicalKeys();
    swapColorBytes(1);
    if (wadLoaded == 0)
    {

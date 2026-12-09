@@ -11,7 +11,7 @@
 // folder's valmora.sc is this script.
 //
 // Keys
-//   arrows or Z Q S D   walk; walk into someone to talk, into a monster to fight
+//   arrows or WASD   walk; walk into someone to talk, into a monster to fight
 //   M                   Mend: heal (4 magic)
 //   F, then a way       Spark: a bolt of fire (3 magic)
 //   P                   drink a potion
@@ -2160,6 +2160,16 @@ void glow(int sx, int sy)
       }
 }
 
+// Convert the arrow codes to the letter used for the same direction.
+int directionKey(int k)
+{
+   if (k == 128) return 'w';
+   if (k == 129) return 's';
+   if (k == 130) return 'a';
+   if (k == 131) return 'd';
+   return k;
+}
+
 void spark()
 {
    if (mp < 3)
@@ -2170,7 +2180,7 @@ void spark()
    say("Spark: which way?", C_CYAN);
    int redraw = 1;
    int k = 0;
-   while (k != 122 && k != 115 && k != 113 && k != 100 && k != 27)
+   while (k != 'w' && k != 's' && k != 'a' && k != 'd' && k != 27)
    {
       if (boxDue(redraw) == 1)
       {
@@ -2178,7 +2188,7 @@ void spark()
          present();
          redraw = 0;
       }
-      k = getKey();
+      k = directionKey(getKey());
       if (k != 0)
          redraw = 1;
    }
@@ -2186,13 +2196,13 @@ void spark()
       return;
    int dx = 0;
    int dy = 0;
-   if (k == 122)
+   if (k == 'w')
       dy = -1;
-   if (k == 115)
+   if (k == 's')
       dy = 1;
-   if (k == 113)
+   if (k == 'a')
       dx = -1;
-   if (k == 100)
+   if (k == 'd')
       dx = 1;
    mp = mp - 3;
    panelDirty = 2;
@@ -2480,6 +2490,7 @@ void start()
 
 int main()
 {
+   usePhysicalKeys();
    swapColorBytes(1);
    if (wadLoaded == 0)
    {
@@ -2502,33 +2513,28 @@ int main()
       {
          tick();
          int k = getKey();
-         if (k >= 128)
-         {
-            if (k - 128 == held)
-               held = 0;
-            k = 0;
-         }
          if (k == 0 && held != 0 && keyHeld(held) == 1 && millis() - lastStep > 140)
             k = held;
-         if (k == 122 || k == 119)
+         int direction = directionKey(k);
+         if (direction == 'w')
          {
             held = k;
             lastStep = millis();
             tryMove(0, -1);
          }
-         else if (k == 115)
+         else if (direction == 's')
          {
             held = k;
             lastStep = millis();
             tryMove(0, 1);
          }
-         else if (k == 113 || k == 97)
+         else if (direction == 'a')
          {
             held = k;
             lastStep = millis();
             tryMove(-1, 0);
          }
-         else if (k == 100)
+         else if (direction == 'd')
          {
             held = k;
             lastStep = millis();

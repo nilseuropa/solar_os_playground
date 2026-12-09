@@ -9,7 +9,7 @@
 // Freedoom's art under its BSD licence: ironforge-freedoom-COPYING.txt.
 //
 // Keys, held (keyHeld()):
-//   arrows or Z Q S D   walk and turn
+//   arrows or WASD   walk and turn
 //   Space               fire (held for more); starts a game
 //   E or Enter          use: a door, the exit switch
 //   G or Tab            the next gun
@@ -3223,17 +3223,17 @@ void step()
 uint32_t keyBits()
 {
    uint32_t b = 0;
-   if (keyHeld(113) == 1)                       // q, the left arrow
+   if (keyHeld('a') == 1 || keyHeld(130) == 1)  // A or Left
       b = b | 1;
-   if (keyHeld(100) == 1)                       // d, the right arrow
+   if (keyHeld('d') == 1 || keyHeld(131) == 1)  // D or Right
       b = b | 2;
-   if (keyHeld(122) == 1)                       // z, the up arrow
+   if (keyHeld('w') == 1 || keyHeld(128) == 1)  // W or Up
       b = b | 4;
-   if (keyHeld(115) == 1)                       // s, the down arrow
+   if (keyHeld('s') == 1 || keyHeld(129) == 1)  // S or Down
       b = b | 8;
    if (keyHeld(32) == 1)                        // space
       b = b | 16;
-   if (keyHeld(101) == 1 || keyHeld(13) == 1)   // e, Enter
+   if (keyHeld('e') == 1 || keyHeld(10) == 1 || keyHeld(13) == 1)  // E or Enter
       b = b | 32;
    if (keyHeld(103) == 1 || keyHeld(9) == 1)    // g, Tab
       b = b | 64;
@@ -3242,6 +3242,7 @@ uint32_t keyBits()
 
 int main()
 {
+   usePhysicalKeys();
    swapColorBytes(1);
    enableDirectGraphicMode();
    makePalette();

@@ -805,11 +805,11 @@ void handleKey(int k)
    }
    if (demo)
       return;
-   if (k == 113 || k == 81)
+   if (k == 'a' || k == 130)
       padDir = -1;
-   if (k == 100 || k == 68)
+   if (k == 'd' || k == 131)
       padDir = 1;
-   if (k == 115 || k == 83)
+   if (k == 's' || k == 129)
       padDir = 0;
    if (k == 32 && stuck)
       stuck = 0;
@@ -1020,7 +1020,7 @@ void drawPanels()
    }
    else
    {
-      drawText(10, 180, "Q D MOVE", 1, grey);
+      drawText(10, 180, "A D MOVE", 1, grey);
       drawText(10, 191, "S STOP", 1, grey);
       drawText(10, 202, "SPC SERVE", 1, grey);
       drawText(10, 213, "ESC QUIT", 1, grey);
@@ -1052,6 +1052,7 @@ void drawPanels()
 
 int main()
 {
+   usePhysicalKeys();
    swapColorBytes(1);
    // take the whole screen: the terminal stops drawing until main() ends
    enableDirectGraphicMode();

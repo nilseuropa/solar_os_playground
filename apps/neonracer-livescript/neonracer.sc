@@ -940,11 +940,11 @@ void handleKey(int k)
    }
    if (demo)
       return;
-   if (k == 113 || k == 81)
+   if (k == 'a' || k == 130)
       steerVel = steerVel - 0.012;
-   if (k == 100 || k == 68)
+   if (k == 'd' || k == 131)
       steerVel = steerVel + 0.012;
-   if (k == 115 || k == 83)
+   if (k == 's' || k == 129)
       speed = speed * 0.8;
 }
 
@@ -1067,6 +1067,7 @@ void step()
 
 int main()
 {
+   usePhysicalKeys();
    swapColorBytes(1);
    // take the whole screen: the terminal stops drawing until main() ends
    enableDirectGraphicMode();
