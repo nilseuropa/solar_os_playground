@@ -1,7 +1,7 @@
 {
   "id": "gameboy-livescript",
   "name": "Game Boy Emulator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "runtime": "livescript",
   "entry": "gameboy.sc",
   "category": "games",

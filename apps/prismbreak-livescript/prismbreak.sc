@@ -1,12 +1,9 @@
-// livescript: solarOSmatouch's examples/asm/prismbreak.sc, copied by
-// tools/make_games.py (main() starts with swapColorBytes(1): the game's
-// colours have their two bytes swapped, as asm's frame buffer keeps them).
-// Ctrl+C ends it.
+// prismbreak.sc, adapted from solarOSmatouch for LiveScript on SolarOS.
+// The game draws into an RGB565 canvas. Ctrl+C ends it.
 //
-// the frame buffer's width, whatever the pixel size
-#define STRIDE 800
 #define SW 400
 #define SH 240
+uint16_t canvas[SW * SH];
 // the field: 13 columns of 16 x 8 bricks, 10 rows
 #define FX 96
 #define FY 20
@@ -301,9 +298,9 @@ void fillRect(int x, int y, int w, int h, uint16_t c)
       h = SH - y;
    for (int j = 0; j < h; j++)
    {
-      int row = (y + j) * STRIDE + x;
+      int row = (y + j) * SW + x;
       for (int i = 0; i < w; i++)
-         display[row + i] = c;
+         canvas[row + i] = c;
    }
 }
 
@@ -823,26 +820,26 @@ void drawBackground()
    int scroll = (frame / 3) % 32;
    for (int y = FY; y < FB; y++)
    {
-      int row = y * STRIDE + FX;
+      int row = y * SW + FX;
       int ty = ((y + 32 - scroll) % 32) * 32;
       for (int x = 0; x < FW; x++)
-         display[row + x] = bgTile[ty + (x + 8) % 32];
+         canvas[row + x] = bgTile[ty + (x + 8) % 32];
    }
    // the side panels
    for (int y = 0; y < SH; y++)
    {
       uint16_t c = panelRow[y];
-      int row = y * STRIDE;
+      int row = y * SW;
       for (int x = 0; x < FX - 6; x++)
-         display[row + x] = c;
+         canvas[row + x] = c;
       for (int x = FX + FW + 6; x < SW; x++)
-         display[row + x] = c;
+         canvas[row + x] = c;
    }
    for (int y = 0; y < FY - 4; y++)
    {
-      int row = y * STRIDE;
+      int row = y * SW;
       for (int x = FX - 6; x < FX + FW + 6; x++)
-         display[row + x] = panelRow[y];
+         canvas[row + x] = panelRow[y];
    }
 }
 
@@ -881,18 +878,18 @@ void drawBricks()
          else
             for (int j = 0; j < 8; j++)
             {
-               int row = (y + j) * STRIDE + x;
+               int row = (y + j) * SW + x;
                int tr = base + j * 16;
                for (int k = 0; k < 16; k++)
-                  display[row + k] = tex[tr + k];
+                  canvas[row + k] = tex[tr + k];
             }
          // a cracked silver brick
          if (t == 8 && hits[i] == 1)
          {
-            display[(y + 2) * STRIDE + x + 6] = black;
-            display[(y + 3) * STRIDE + x + 7] = black;
-            display[(y + 4) * STRIDE + x + 7] = black;
-            display[(y + 5) * STRIDE + x + 8] = black;
+            canvas[(y + 2) * SW + x + 6] = black;
+            canvas[(y + 3) * SW + x + 7] = black;
+            canvas[(y + 4) * SW + x + 7] = black;
+            canvas[(y + 5) * SW + x + 8] = black;
          }
       }
    }
@@ -939,7 +936,7 @@ void drawBalls()
          // the shine, inside the screen: a ball waiting at (0, 0) before a serve
          // wrote it above the frame buffer, over what is there
          if (x > 0 && y > 0)
-            display[(y - 1) * STRIDE + x - 1] = white;
+            canvas[(y - 1) * SW + x - 1] = white;
       }
 }
 
@@ -1057,8 +1054,7 @@ int main()
 {
    swapColorBytes(1);
    // take the whole screen: the terminal stops drawing until main() ends
-   enableGraphicMode();
-   setPixelsize(2);           // 400x240, each 2x2 pixels
+   enableDirectGraphicMode();
    makeColors();
    makeTextures();
    high = 0;
@@ -1090,7 +1086,7 @@ int main()
       drawPaddle();
       drawBalls();
       drawPanels();
-      updateDisplay();
+      presentCanvas(canvas, SW, SH, 1);
       frame++;
    }
 }

@@ -1,14 +1,10 @@
-// livescript: solarOSmatouch's examples/asm/valmora.sc, copied by
-// tools/make_games.py (main() starts with swapColorBytes(1): the game's
-// colours have their two bytes swapped, as asm's frame buffer keeps them).
-// Ctrl+C ends it.
+// valmora.sc, adapted from solarOSmatouch for LiveScript on SolarOS.
+// The game draws into an RGB565 canvas. Ctrl+C ends it.
 //
 // VALMORA - The Sundered Crown. A top-down adventure in the style of the
 // early role-playing games: a world map, towns to talk in, dungeons to
 // light with a torch, three shards to find and a sorcerer to end.
 //
-// Runs on the ESP32-S3-Touch-LCD-7 (800x480): examples/matouch/Valmora,
-// the matouch GameLauncher (valmora.bin), and SolarOS (livescript run valmora.bin).
 // valmora.wad, next to it, holds every picture (32x32 tiles, 16 colours
 // each out of 4096), the maps, the people and their words:
 // examples/matouch/Valmora/tools/make_wad.py builds it, and the same
@@ -303,12 +299,10 @@ int camLeft;
 int camTop;
 // Valmora Low: the WAD's tiles are 16x16 (and its font 8 rows): everything
 // is laid out in 800x480 coordinates and drawn at half of them, 400x240;
-// org: where that picture starts on the panel (centred at pixel size 1)
 int half = 0;
 int tileSz = 32;
-int orgX = 0;
-int orgY = 0;
-int pixelSize = 1;
+uint16_t canvas[800 * 480];
+int canvasWidth = 800;
 int viewW = 608;     // the map view: 608 beside the panel, 800 on the title
 int showHero = 1;
 int animTick;
@@ -424,9 +418,9 @@ void fillRect(int x, int y, int w, int h, uint16_t c)
    }
    for (int j = 0; j < h; j++)
    {
-      int o = (y + j + orgY) * stride + x + orgX;
+      int o = (y + j) * canvasWidth + x;
       for (int i = 0; i < w; i++)
-         display[o + i] = c;
+         canvas[o + i] = c;
       if ((j & 7) == 7)
          breathe(BREATH);
    }
@@ -467,16 +461,16 @@ int drawChar(int c, int x, int y)
    int o = fontOff + rd16(g + 1);
    int bpr = (w + 3) >> 2;
    int rows = wad[fontOff];
-   int gx = (x >> half) + orgX;
-   int gy = (y >> half) + orgY;
+   int gx = x >> half;
+   int gy = y >> half;
    for (int r = 0; r < rows; r++)
    {
-      int d = (gy + r) * stride + gx;
+      int d = (gy + r) * canvasWidth + gx;
       for (int i = 0; i < w; i++)
       {
          int v = (wad[o + (i >> 2)] >> (6 - ((i & 3) << 1))) & 3;
          if (v != 0)
-            display[d + i] = ink[v];
+            canvas[d + i] = ink[v];
       }
       o = o + bpr;
    }
@@ -783,7 +777,7 @@ void blitTile(int t, int dim, int sx, int sy, int key, int dark)
    int rowBytes = tp >> 1;
    for (int y = y0; y < y1; y++)
    {
-      int d = (sy + y + orgY) * stride + sx + orgX;
+      int d = (sy + y) * canvasWidth + sx;
       int p = tpix[t] + y * rowBytes;
       if (x0 == 0 && x1 == tp && key == 0 && dark == 0)
       {
@@ -791,8 +785,8 @@ void blitTile(int t, int dim, int sx, int sy, int key, int dark)
          for (int i = 0; i < rowBytes; i++)
          {
             int b = wad[p + i];
-            display[d] = tpal[pb + (b >> 4)];
-            display[d + 1] = tpal[pb + (b & 15)];
+            canvas[d] = tpal[pb + (b >> 4)];
+            canvas[d + 1] = tpal[pb + (b & 15)];
             d = d + 2;
          }
       }
@@ -806,9 +800,9 @@ void blitTile(int t, int dim, int sx, int sy, int key, int dark)
             else
                b = b & 15;
             if (dark == 1 && ((x + y) & 1) == 1)
-               display[d + x] = 0;
+               canvas[d + x] = 0;
             else if (key == 0 || b != 0)
-               display[d + x] = tpal[pb + b];
+               canvas[d + x] = tpal[pb + b];
          }
       }
    }
@@ -821,11 +815,11 @@ void blit2x(int t, int sx, int sy)
    int pb = t * 32;
    int tp = tileSz;
    int rowBytes = tp >> 1;
-   sx = (sx >> half) + orgX;
-   sy = (sy >> half) + orgY;
+   sx = sx >> half;
+   sy = sy >> half;
    for (int y = 0; y < tp * 2; y++)
    {
-      int d = (sy + y) * stride + sx;
+      int d = (sy + y) * canvasWidth + sx;
       int p = tpix[t] + (y >> 1) * rowBytes;
       for (int x = 0; x < tp * 2; x++)
       {
@@ -835,7 +829,7 @@ void blit2x(int t, int sx, int sy)
          else
             b = b & 15;
          if (b != 0 || tflag[t] == 0)
-            display[d + x] = tpal[pb + b];
+            canvas[d + x] = tpal[pb + b];
       }
    }
 }
@@ -1147,7 +1141,7 @@ void tick()
 
 void present()
 {
-   updateDisplay();
+   presentCanvas(canvas, canvasWidth, 480 >> half, 1);
 }
 
 // the next key: Enter as 13 whether the keyboard gives a carriage return or
@@ -2161,7 +2155,7 @@ void glow(int sx, int sy)
                c = col(255, 240, 140);
             else if (d < (55 >> (half * 2)))
                c = col(255, 190, 60);
-            display[(y + orgY) * stride + x + orgX] = c;
+            canvas[y * canvasWidth + x] = c;
          }
       }
 }
@@ -2255,28 +2249,28 @@ void drawLogo(int cx, int y)
       // every other pixel of every other row: the logo at half its size
       for (int j = 0; j < h; j = j + 2)
       {
-         int d = ((y + j) / 2 + orgY) * stride + x0 / 2 + orgX;
+         int d = ((y + j) / 2) * canvasWidth + x0 / 2;
          int r = p + j * (w / 2);
          for (int i = 0; i < w; i = i + 2)
          {
             int b = wad[r + i / 2] >> 4;
             if (b != 0)
-               display[d + i / 2] = pal[b];
+               canvas[d + i / 2] = pal[b];
          }
       }
       return;
    }
    for (int j = 0; j < h; j++)
    {
-      int d = (y + j) * stride + x0;
+      int d = (y + j) * canvasWidth + x0;
       for (int i = 0; i < w; i = i + 2)
       {
          int b = wad[p];
          p++;
          if ((b >> 4) != 0)
-            display[d + i] = pal[b >> 4];
+            canvas[d + i] = pal[b >> 4];
          if ((b & 15) != 0)
-            display[d + i + 1] = pal[b & 15];
+            canvas[d + i + 1] = pal[b & 15];
       }
    }
 }
@@ -2293,27 +2287,12 @@ int title()
    loadMap(0, 30, 40);
    viewW = 800;
    showHero = 0;
-   int t0 = millis();
-   int shown = -1;
+   int shown = 0;
    while (true)
    {
       tick();
-      // the world behind the name: drifting a pixel every 40 ms at pixel
-      // size 2, with its water moving and the line below blinking; at
-      // pixel size 1 (where the panel's refresh needs the PSRAM bus most)
-      // nothing moves at all: drawn once, then only waited on
-      int blink = 0;
-      int t = 0;
-      int now = 0;
-      if (pixelSize == 2)
-      {
-         blink = ((millis() - t0) / 600) % 2;
-         t = (millis() - t0) / 40;
-         now = t * 64 + blink * 32 + (animTick & 31);
-      }
-      else
-         animTick = 0;
-      if (now == shown)
+      animTick = 0;
+      if (shown)
       {
          delay(10);
          int k0 = getKey();
@@ -2328,26 +2307,23 @@ int title()
          }
          continue;
       }
-      shown = now;
-      plX = 30 + (t / TS) % 40;
+      shown = 1;
+      plX = 30;
       plY = 40;
       plPX = plX;
       plPY = plY;
-      if (pixelSize == 2)
-         plPX = plX - 1;
-      drawView(t % TS);
+      drawView(0);
       // the band behind the name
       for (int y = 120 >> half; y < 330 >> half; y++)
       {
-         int d = (y + orgY) * stride + orgX;
+         int d = y * canvasWidth;
          for (int x = 0; x < 800 >> half; x = x + 1)
             if (((x + y) & 1) == 0)
-               display[d + x] = C_BLACK;
+               canvas[d + x] = C_BLACK;
       }
       drawLogo(400, 140);
       centred("The Sundered Crown", 262, C_GOLD, C_BLACK);
-      if (blink == 0)
-         centred("Press Enter to begin", 292, C_TEXT, C_BLACK);
+      centred("Press Enter to begin", 292, C_TEXT, C_BLACK);
       centred("Escape to leave", 312, C_DIM, C_BLACK);
       present();
       int k = getKey();
@@ -2380,7 +2356,7 @@ void story(int off)
       int drawn = 0;
       while (k != 13 && k != 32 && k != 27)
       {
-         // the page is still: drawn into both buffers, then only waited on
+         // draw the page before waiting for input
          if (drawn < 2)
          {
             fillRect(0, 0, 800, 480, C_BLACK);
@@ -2486,6 +2462,7 @@ void setup()
    if (wad[tl + 3] == 16)
    {
       half = 1;
+      canvasWidth = 400;
       C_TEXT = col(250, 246, 236);
       C_DIM = col(196, 190, 204);
    }
@@ -2494,12 +2471,6 @@ void setup()
 // the screen, then the tiles
 void start()
 {
-   // Valmora Low at pixel size 1: its 400x240 in the middle of the panel,
-   // centred by the driver
-   if (half == 1 && pixelSize == 1)
-      setResolution(W400x240);
-   else
-      setPixelsize(pixelSize);
    fillRect(0, 0, 800, 480, C_BLACK);
    setInk(C_TEXT, C_BLACK);
    drawText("Painting Valmora...", 330, 230);
@@ -2515,11 +2486,8 @@ int main()
       printfln("valmora.wad must be next to the script");
       return 1;
    }
-   enableGraphicMode();
+   enableDirectGraphicMode();
    setup();
-   // --- the pixel size (make_wad.py --low changes these lines) ---
-   pixelSize = 1;
-   // --- end of the pixel size ---
    start();
    int held = 0;
    uint32_t lastStep = 0;

@@ -1,13 +1,8 @@
-// livescript: solarOSmatouch's examples/asm/ironforge.sc, copied by
-// tools/make_games.py (main() starts with swapColorBytes(1): the game's
-// colours have their two bytes swapped, as asm's frame buffer keeps them).
-// Ctrl+C ends it.
+// ironforge.sc, adapted from solarOSmatouch for LiveScript on SolarOS.
+// The game draws into an RGB565 canvas. Ctrl+C ends it.
 //
-// IRONFORGE on SolarOS (matouch7, 800x480): livescript run ironforge.sc
-//
-// The asmparser2 examples/matouch/Ironforge script: the view 240x128 and the
-// status bar, 240x160 at pixel size 3 (the panel is 266x160 big pixels, the
-// game GX of them in from the left, 720x480 on the panel). The monsters, the
+// IRONFORGE on SolarOS: livescript run ironforge.sc
+// The 240x160 canvas holds a 240x128 view and the status bar. The monsters, the
 // face, the guns, the pickups and the title come from ironforge.wad, which
 // asm reads when it is next to the script (wad[], wadLoaded, wadFind(),
 // wadSprite()); without it, the game uses drawings of its own. The WAD is
@@ -718,15 +713,12 @@ void makeSprites()
 // kept at each cell boundary, so that the sprites further on show only
 // through what is still open there.
 
-// the view, its horizon, the frame buffer's width, and whether the touch
-// pad is drawn under the status bar: 144 / 72 / 480 / 1 on the Guition
-// (pixel size 2), 128 / 64 / 800 / 0 on the matouch board and SolarOS (pixel size 3,
-// a USB keyboard)
+// the view and the status bar share the canvas width
 #define VW 240
 #define VH 128
+#define SCREEN_H 160
+uint16_t canvas[VW * SCREEN_H];
 #define HZ 64
-#define STRIDE 800
-#define GX 13
 #define PAD 0
 #define K 181.8
 #define MAPW 24
@@ -1593,7 +1585,7 @@ void castView()
                if (kKind[k] == 5)
                   fshift = frame;
                float fh = eyeZ - f;
-               int foff = y0 * STRIDE + x;
+               int foff = y0 * VW + x;
                for (int fy = y0; fy <= y1; fy++)
                {
                   float frd = fh * rowK[fy];
@@ -1610,8 +1602,8 @@ void castView()
                   int fl = kLight[k] - fd;
                   if (fl < 0)
                      fl = 0;
-                  display[GX + foff] = lit[fl * 256 + tex[ftb + fv * 64 + fu]];
-                  foff = foff + STRIDE;
+                  canvas[foff] = lit[fl * 256 + tex[ftb + fv * 64 + fu]];
+                  foff = foff + VW;
                }
             }
             if (yFar - 1 < bot)
@@ -1637,7 +1629,7 @@ void castView()
                y1 = HZ - 1;
             if (y0 <= y1)
             {
-               int off = y0 * STRIDE + x;
+               int off = y0 * VW + x;
                if (ce >= SKY)
                {
                   int mount = HZ - skyH[skyX];
@@ -1646,8 +1638,8 @@ void castView()
                      uint16_t col = skyRow[y];
                      if (y >= mount)
                         col = pal[17];
-                     display[GX + off] = col;
-                     off = off + STRIDE;
+                     canvas[off] = col;
+                     off = off + VW;
                   }
                }
                else
@@ -1670,8 +1662,8 @@ void castView()
                      int cl = kLight[k] - cd;
                      if (cl < 0)
                         cl = 0;
-                     display[GX + off] = lit[cl * 256 + tex[ctb + cv * 64 + cu]];
-                     off = off + STRIDE;
+                     canvas[off] = lit[cl * 256 + tex[ctb + cv * 64 + cu]];
+                     off = off + VW;
                   }
                }
             }
@@ -1709,25 +1701,25 @@ void castView()
                if (wy > bot + 1)
                   wy = bot + 1;
                int mount = HZ - skyH[skyX];
-               int soff = top * STRIDE + x;
+               int soff = top * VW + x;
                for (int y = top; y < wy; y++)
                {
                   uint16_t col = skyRow[y];
                   if (y >= mount)
                      col = pal[17];
-                  display[GX + soff] = col;
-                  soff = soff + STRIDE;
+                  canvas[soff] = col;
+                  soff = soff + VW;
                }
             }
             int tb = kWall[nk] * 4096 + u;
-            int off = wy * STRIDE + x;
+            int off = wy * VW + x;
             float z = eyeZ + (HZ - wy) * zr;
             for (int y = wy; y <= bot; y++)
             {
                int zi = (int)(z * 64.0);
                int v = 63 - (zi & 63);
-               display[GX + off] = lit[l * 256 + tex[tb + v * 64]];
-               off = off + STRIDE;
+               canvas[off] = lit[l * 256 + tex[tb + v * 64]];
+               off = off + VW;
                z = z - zr;
             }
             top = VH;
@@ -1746,14 +1738,14 @@ void castView()
                int y0 = yN;
                if (y0 < top)
                   y0 = top;
-               int off = y0 * STRIDE + x;
+               int off = y0 * VW + x;
                float z = eyeZ + (HZ - y0) * zr;
                for (int y = y0; y <= bot; y++)
                {
                   int zi = (int)(z * 64.0);
                   int v = 63 - (zi & 63);
-                  display[GX + off] = lit[l * 256 + tex[tb + v * 64]];
-                  off = off + STRIDE;
+                  canvas[off] = lit[l * 256 + tex[tb + v * 64]];
+                  off = off + VW;
                   z = z - zr;
                }
                if (yN - 1 < bot)
@@ -1767,14 +1759,14 @@ void castView()
                int y1 = yN;
                if (y1 > bot)
                   y1 = bot;
-               int off = top * STRIDE + x;
+               int off = top * VW + x;
                float z = eyeZ + (HZ - top) * zr;
                for (int y = top; y <= y1; y++)
                {
                   int zi = (int)(z * 64.0);
                   int v = 63 - (zi & 63);
-                  display[GX + off] = lit[l * 256 + tex[tb + v * 64]];
-                  off = off + STRIDE;
+                  canvas[off] = lit[l * 256 + tex[tb + v * 64]];
+                  off = off + VW;
                   z = z - zr;
                }
                if (yN + 1 > top)
@@ -1796,11 +1788,11 @@ void castView()
       // rows nothing reached (the far end): black
       if (top <= bot)
       {
-         int off = top * STRIDE + x;
+         int off = top * VW + x;
          for (int y = top; y <= bot; y++)
          {
-            display[GX + off] = pal[16];
-            off = off + STRIDE;
+            canvas[off] = pal[16];
+            off = off + VW;
          }
          if (n < SEGS)
          {
@@ -2015,7 +2007,7 @@ void drawPatch(int o, float wx, float wy, float wz, float ppu, int lightCell, in
             ya = t;
          if (yb > b)
             yb = b;
-         int off = ya * STRIDE + x;
+         int off = ya * VW + x;
          for (int y = ya; y <= yb; y++)
          {
             int r = (int)((y - y0f) / s);
@@ -2023,8 +2015,8 @@ void drawPatch(int o, float wx, float wy, float wz, float ppu, int lightCell, in
                r = pn - 1;
             if (r < 0)
                r = 0;
-            display[GX + off] = lit[lb + wad[col + 3 + r]];
-            off = off + STRIDE;
+            canvas[off] = lit[lb + wad[col + 3 + r]];
+            off = off + VW;
          }
          col = col + pn + 4;
       }
@@ -2045,12 +2037,12 @@ void drawPic(int o, int x0, int y0, int maxY)
       {
          int pt = wad[col];
          int pn = wad[col + 1];
-         int off = (y0 + pt) * STRIDE + x0 + x;
+         int off = (y0 + pt) * VW + x0 + x;
          for (int r = 0; r < pn && y0 + pt + r < maxY; r++)
          {
             if (y0 + pt + r >= 0)
-               display[GX + off] = lit[3840 + wad[col + 3 + r]];
-            off = off + STRIDE;
+               canvas[off] = lit[3840 + wad[col + 3 + r]];
+            off = off + VW;
          }
          col = col + pn + 4;
       }
@@ -2098,7 +2090,7 @@ void drawGunPic(int o, int bx, int by)
             ya = 0;
          if (yb > VH - 1)
             yb = VH - 1;
-         int off = ya * STRIDE + x;
+         int off = ya * VW + x;
          for (int y = ya; y <= yb; y++)
          {
             int r = (int)((y - y0f) * 1.25);
@@ -2106,8 +2098,8 @@ void drawGunPic(int o, int bx, int by)
                r = pn - 1;
             if (r < 0)
                r = 0;
-            display[GX + off] = lit[3840 + wad[col + 3 + r]];
-            off = off + STRIDE;
+            canvas[off] = lit[3840 + wad[col + 3 + r]];
+            off = off + VW;
          }
          col = col + pn + 4;
       }
@@ -2293,13 +2285,13 @@ void drawSprite(float sxw, float syw, float sz, float size, int sp, int lightCel
       if (y1 > b)
          y1 = b;
       int tcol = sp * 1024 + ((x - left) * 32) / h;
-      int off = y0 * STRIDE + x;
+      int off = y0 * VW + x;
       for (int y = y0; y <= y1; y++)
       {
          int c = spr[tcol + (((y - top) * 32) / h) * 32];
          if (c != 0)
-            display[GX + off] = lit[l * 256 + c];
-         off = off + STRIDE;
+            canvas[off] = lit[l * 256 + c];
+         off = off + VW;
       }
    }
 }
@@ -2388,9 +2380,9 @@ void fill(int x, int y, int w, int h, int c)
    uint16_t col = pal[c];
    for (int j = 0; j < h; j++)
    {
-      int off = (y + j) * STRIDE + x;
+      int off = (y + j) * VW + x;
       for (int i = 0; i < w; i++)
-         display[GX + off + i] = col;
+         canvas[off + i] = col;
    }
 }
 
@@ -2404,9 +2396,9 @@ void glyph(int g, int x, int y, int sc, int c)
          if (((bits >> (7 - b)) & 1) == 1)
             for (int j = 0; j < sc; j++)
             {
-               int off = (y + r * sc + j) * STRIDE + x + b * sc;
+               int off = (y + r * sc + j) * VW + x + b * sc;
                for (int i = 0; i < sc; i++)
-                  display[GX + off + i] = col;
+                  canvas[off + i] = col;
             }
    }
 }
@@ -2537,12 +2529,12 @@ void drawFace(int fxp, int fyp)
       look = 0;
    for (int y = 0; y < 30; y++)
    {
-      int off = (fyp + y) * STRIDE + fxp;
+      int off = (fyp + y) * VW + fxp;
       for (int x = 0; x < 24; x++)
       {
          int c = facePixel(x, y, lv, look, ouch);
          if (c != 0)
-            display[GX + off + x] = pal[c];
+            canvas[off + x] = pal[c];
       }
    }
 }
@@ -3251,8 +3243,7 @@ uint32_t keyBits()
 int main()
 {
    swapColorBytes(1);
-   enableGraphicMode();
-   setPixelsize(3);           // 266x160, each 3x3 pixels
+   enableDirectGraphicMode();
    makePalette();
    makeLight();
    makeTextures();
@@ -3279,7 +3270,7 @@ int main()
          step();
       }
       drawFrame();
-      updateDisplay();
+      presentCanvas(canvas, VW, SCREEN_H, 1);
       int k = readKey();
       while (k != 0)
       {

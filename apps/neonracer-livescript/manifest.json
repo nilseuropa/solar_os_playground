@@ -1,7 +1,7 @@
 {
   "id": "neonracer-livescript",
   "name": "Neon Racer",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "runtime": "livescript",
   "entry": "neonracer.sc",
   "category": "games",

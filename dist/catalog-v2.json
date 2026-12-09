@@ -254,7 +254,7 @@
       "version": "1.0.0"
     },
     {
-      "archive": "packages/driftwing-livescript/1.0.0/driftwing-livescript-1.0.0.sopkg",
+      "archive": "packages/driftwing-livescript/1.0.1/driftwing-livescript-1.0.1.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "Fly a courier plane through gates over an endless voxel landscape of four island regions.",
@@ -267,18 +267,18 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "b711721158f9ac60aa157bc2d871d879a228eacbbe8966f1bd73c19496de0a63",
-      "size": 1396236,
+      "sha256": "85d7a838e634521c39ed52860ed51160626393ba79e8af218ba02b95e0dc7383",
+      "size": 1395971,
       "tags": [
         "3d",
         "flying",
         "livescript",
         "voxel"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
-      "archive": "packages/gameboy-livescript/1.0.0/gameboy-livescript-1.0.0.sopkg",
+      "archive": "packages/gameboy-livescript/1.0.1/gameboy-livescript-1.0.1.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "An emulator of the original Game Boy written in LiveScript; plays the .gb cartridges found on the device.",
@@ -291,15 +291,15 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "8b99b69015a21bd8a48209381ac1cf890f09cdb616e2f46f86ab53b7fa5019e8",
-      "size": 10889,
+      "sha256": "a1b3d288a245d52fdac17ac2638cb771ed88a5dd1a498cb4fa524722de2fd7cf",
+      "size": 10592,
       "tags": [
         "emulator",
         "gameboy",
         "livescript",
         "retro"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "archive": "packages/gameboy-library/1.0.4/gameboy-library-1.0.4.sopkg",
@@ -376,7 +376,7 @@
       "version": "1.0.0"
     },
     {
-      "archive": "packages/ironforge-livescript/1.0.0/ironforge-livescript-1.0.0.sopkg",
+      "archive": "packages/ironforge-livescript/1.0.1/ironforge-livescript-1.0.1.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "A first-person shooter with stairs, ledges, doors, keys and monsters, in the style of the mid-90s.",
@@ -389,18 +389,18 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "4e79a8763dcd67a2a7e3d49e5eb633cb3cb0624a30cf987f26c521105f44fcbe",
-      "size": 124020,
+      "sha256": "bfac8be749c114c8a7631b4d04175d0ff9f5ef4252c9e67bb413831f8175a046",
+      "size": 123741,
       "tags": [
         "3d",
         "fps",
         "livescript",
         "shooter"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
-      "archive": "packages/lumenfall-livescript/1.0.0/lumenfall-livescript-1.0.0.sopkg",
+      "archive": "packages/lumenfall-livescript/1.0.1/lumenfall-livescript-1.0.1.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "A side-scrolling platform game: carry a lantern through four darkened lands and free them from their guardians.",
@@ -413,17 +413,17 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "94dce7f046edb6bb593132b0ebc3b3be2f9e7694317ba6c7fcbce33f6ac8373f",
-      "size": 281810,
+      "sha256": "6f352926a0746613b3d62af2dcdf61df3bc341e1274d5897563f701f8689e450",
+      "size": 281318,
       "tags": [
         "livescript",
         "platformer",
         "retro"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
-      "archive": "packages/mazechase-livescript/1.0.0/mazechase-livescript-1.0.0.sopkg",
+      "archive": "packages/mazechase-livescript/1.0.1/mazechase-livescript-1.0.1.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "Eat every dot of the maze while four drones hunt you, each in its own way.",
@@ -436,17 +436,17 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "8e36c359da589f01841c82a1d4d5e5dd0caedc65b8d3082845bf6260f07854cd",
-      "size": 10461,
+      "sha256": "a8be8d2367cc52297a7b68b8337edb30d6304b0771eb144aa4e9c854260c4c93",
+      "size": 10360,
       "tags": [
         "arcade",
         "livescript",
         "maze"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
-      "archive": "packages/neonracer-livescript/1.0.0/neonracer-livescript-1.0.0.sopkg",
+      "archive": "packages/neonracer-livescript/1.0.1/neonracer-livescript-1.0.1.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "An anti-gravity race against three rivals over three laps of a neon track at sunset.",
@@ -459,17 +459,17 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "8dce102f4111ad14eb7e731443829520aa96243fd5c289133c58e61b47803606",
-      "size": 11612,
+      "sha256": "6f2202e236cfaeeaa4f20f9b579787f5cf78cf5763c316d34718902be0fc3287",
+      "size": 11479,
       "tags": [
         "3d",
         "livescript",
         "racing"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
-      "archive": "packages/prismbreak-livescript/1.0.0/prismbreak-livescript-1.0.0.sopkg",
+      "archive": "packages/prismbreak-livescript/1.0.1/prismbreak-livescript-1.0.1.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "A brick breaker with patterned bricks, power-up capsules and five layouts that come back faster.",
@@ -482,14 +482,14 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "de835a2751e54e5d5dfd100025f212d02ce8dc8421d30fd0a06ca07c5e937d00",
-      "size": 10182,
+      "sha256": "a2dab88c0d43fa9e3320cdcd016e7e0b1fe867f49ef36e4c5b066310a84fd180",
+      "size": 10061,
       "tags": [
         "arcade",
         "breakout",
         "livescript"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "archive": "packages/snake-lua/1.0.0/snake-lua-1.0.0.sopkg",
@@ -588,7 +588,7 @@
       "version": "1.0.0"
     },
     {
-      "archive": "packages/valmora-livescript/1.0.0/valmora-livescript-1.0.0.sopkg",
+      "archive": "packages/valmora-livescript/1.0.1/valmora-livescript-1.0.1.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "A top-down role-playing adventure: towns, torch-lit dungeons, three crown shards and a sorcerer.",
@@ -601,17 +601,17 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "eddd991e9ec1c372e7276172874a4f652dbb36b1aefe3f7bf8b5b7fbd20d25e0",
-      "size": 83458,
+      "sha256": "32f9e19160f713ff2b38bb9ab25172956fde0499fb06bec45c102f35a331a379",
+      "size": 82899,
       "tags": [
         "adventure",
         "livescript",
         "rpg"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
-      "archive": "packages/vault13h-livescript/1.0.0/vault13h-livescript-1.0.0.sopkg",
+      "archive": "packages/vault13h-livescript/1.0.1/vault13h-livescript-1.0.1.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "A first-person maze shooter in 256 VGA colours: reach the exit past the drones guarding the vault.",
@@ -624,18 +624,18 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "335d20cc9aa33e0184c484e4cf012d9b3caa09392ec541e4798b7197af4670ce",
-      "size": 14741,
+      "sha256": "860e17e80c48cec29d5e225646e96ce1722e832e6667b300f7d7184afbde4f0f",
+      "size": 14545,
       "tags": [
         "3d",
         "fps",
         "livescript",
         "shooter"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
-      "archive": "packages/wickwire-livescript/1.0.0/wickwire-livescript-1.0.0.sopkg",
+      "archive": "packages/wickwire-livescript/1.0.1/wickwire-livescript-1.0.1.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "A 3D platform game: a clockwork fox climbs a haunted keep to face the Bell-Wraith.",
@@ -648,14 +648,14 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "16664af25bed52735861469386310734709a36bbc6b32fbbed1de20ab1a677b0",
-      "size": 156585,
+      "sha256": "d2b1bfac135a2dbab11ce8037222d770d60515b143bd0149aebcadb1833b1f0b",
+      "size": 156208,
       "tags": [
         "3d",
         "livescript",
         "platformer"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "archive": "packages/chromatic-tuner/1.0.0/chromatic-tuner-1.0.0.sopkg",

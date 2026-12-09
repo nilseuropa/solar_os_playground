@@ -1,7 +1,5 @@
-// livescript: solarOSmatouch's examples/asm/gameboy.sc, copied by
-// tools/make_games.py (main() starts with swapColorBytes(1): the game's
-// colours have their two bytes swapped, as asm's frame buffer keeps them).
-// Ctrl+C ends it.
+// gameboy.sc, adapted from solarOSmatouch for LiveScript on SolarOS.
+// The game draws into an RGB565 canvas. Ctrl+C ends it.
 //
 // ============================================================
 // GAME BOY  -  an emulator of the first Game Boy (DMG), as one script
@@ -9,13 +7,8 @@
 // The CPU (all of its instructions, timed in clock cycles), the memory map
 // with the cartridge chips MBC1, MBC3 and MBC5, the timer, the interrupts,
 // the picture (background, window and sprites, a line at a time) and the
-// buttons. No sound. 160x144 in the middle of the panel, at the pixel size
-// below (3: shown 3x, 480x432).
-//
-// The host gives it, as SolarOS does (and GameBoy.ino the same names):
-//   display, updateDisplay(), setPixelsize(n), enableGraphicMode(),
-//   keyHeld(c), millis(), delay(ms)
-// and for the cartridges:
+// buttons. No sound. The 160x144 picture is centered in the game canvas.
+// For the cartridges:
 //   romCount()            how many .gb files there are
 //   romNameChar(i, j)     the j-th letter of the i-th name, 0 at its end
 //   romLoad(i)            reads the i-th into rom[], returns its size (0: failed)
@@ -28,11 +21,9 @@
 // there is no ~ (not v is 255 - v); functions come before their use.
 // ============================================================
 
-// the panel's pixel size: 3 shows the Game Boy's 160x144 three times as
-// big (480x432), 2 twice (320x288), 1 as it is; the picture is centred
-#define pixelsize 3
-
-#define STRIDE 800
+#define SCREEN_W 266
+#define SCREEN_H 160
+uint16_t canvas[SCREEN_W * SCREEN_H];
 #define FRAME_CYC 70224
 // a frame of the Game Boy lasts 70224 / 4194304 s = 16.742 ms: 16 ms and
 // 742 thousandths, carried from frame to frame (59.73 frames a second)
@@ -53,9 +44,7 @@
 #define KEY_SEL1 9
 #define KEY_SEL2 8
 
-// the screen of that pixel size, and where the picture goes in it
-int scrW = 266;
-int scrH = 160;
+// the picture's position inside the canvas
 int picX = 53;
 int picY = 8;
 int picOff = 6453;
@@ -882,7 +871,7 @@ void renderLine() {
   int pal;
   int sx;
   lc = io[64];
-  o = picOff + ly * STRIDE;
+  o = picOff + ly * SCREEN_W;
   bgp = io[71];
   wx = io[75] - 7;
   xEnd = 160;
@@ -893,7 +882,7 @@ void renderLine() {
   if ((lc & 1) == 0) {
     for (x = 0; x < 160; x++) {
       lineIdx[x] = 0;
-      display[o + x] = shade[bgp & 3];
+      canvas[o + x] = shade[bgp & 3];
     }
   } else {
     sy = (ly + io[66]) & 255;
@@ -917,7 +906,7 @@ void renderLine() {
         if (x < xEnd) {
           ci = ((lo >> b) & 1) + ((hi >> b) & 1) * 2;
           lineIdx[x] = ci;
-          display[o + x] = shade[(bgp >> (ci * 2)) & 3];
+          canvas[o + x] = shade[(bgp >> (ci * 2)) & 3];
           x++;
         }
       }
@@ -943,7 +932,7 @@ void renderLine() {
           if (x < 160) {
             ci = ((lo >> b) & 1) + ((hi >> b) & 1) * 2;
             lineIdx[x] = ci;
-            display[o + x] = shade[(bgp >> (ci * 2)) & 3];
+            canvas[o + x] = shade[(bgp >> (ci * 2)) & 3];
             x++;
           }
         }
@@ -996,7 +985,7 @@ void renderLine() {
         ci = ((lo >> b) & 1) + ((hi >> b) & 1) * 2;
         if (ci != 0 && sprDone[x] == 0) {
           sprDone[x] = 1;
-          if ((fl & 128) == 0 || lineIdx[x] == 0) display[o + x] = shade[(pal >> (ci * 2)) & 3];
+          if ((fl & 128) == 0 || lineIdx[x] == 0) canvas[o + x] = shade[(pal >> (ci * 2)) & 3];
         }
       }
     }
@@ -1170,10 +1159,10 @@ void readButtons() {
 uint8_t font[448] = {0,0,0,0,0,0,0,4,4,4,4,4,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,15,20,14,5,30,4,0,0,0,0,0,0,0,12,18,20,8,21,18,13,4,4,8,0,0,0,0,2,4,8,8,8,4,2,8,4,2,2,2,4,8,0,0,0,0,0,0,0,0,4,4,31,4,4,0,0,0,0,0,12,4,8,0,0,0,31,0,0,0,0,0,0,0,0,12,12,1,1,2,4,8,16,16,14,17,19,21,25,17,14,4,12,4,4,4,4,14,14,17,1,2,4,8,31,31,2,4,2,1,17,14,2,6,10,18,31,2,2,31,16,30,1,1,17,14,6,8,16,30,17,17,14,31,1,2,4,8,8,8,14,17,17,14,17,17,14,14,17,17,15,1,2,12,0,12,12,0,12,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,31,0,31,0,0,0,0,0,0,0,0,0,14,17,1,2,4,0,4,0,0,0,0,0,0,0,14,17,17,31,17,17,17,30,17,17,30,17,17,30,14,17,16,16,16,17,14,30,17,17,17,17,17,30,31,16,16,30,16,16,31,31,16,16,30,16,16,16,14,17,16,23,17,17,15,17,17,17,31,17,17,17,14,4,4,4,4,4,14,7,2,2,2,2,18,12,17,18,20,24,20,18,17,16,16,16,16,16,16,31,17,27,21,21,17,17,17,17,17,25,21,19,17,17,14,17,17,17,17,17,14,30,17,17,30,16,16,16,14,17,17,17,21,18,13,30,17,17,30,20,18,17,15,16,16,14,1,1,30,31,4,4,4,4,4,4,17,17,17,17,17,17,14,17,17,17,17,17,10,4,17,17,17,21,21,21,10,17,17,10,4,10,17,17,17,17,10,4,4,4,4,31,1,2,4,8,16,31,14,8,8,8,8,8,14,0,0,0,0,0,0,0,14,2,2,2,2,2,14,0,0,0,0,0,0,0,0,0,0,0,0,0,31};
 
 void clearScreen(int c) {
-  for (int k = 0; k < scrH * STRIDE; k++) display[k] = c;
+  for (int k = 0; k < SCREEN_H * SCREEN_W; k++) canvas[k] = c;
 }
 
-// a letter at (x, y) of the 266x160 screen
+// a letter at (x, y) of the canvas
 void letter(int x, int y, int ch, int c) {
   int col;
   if (ch >= 97 && ch <= 122) ch = ch - 32;
@@ -1181,7 +1170,7 @@ void letter(int x, int y, int ch, int c) {
   for (int j = 0; j < 7; j++) {
     col = font[(ch - 32) * 7 + j];
     for (int i = 0; i < 5; i++) {
-      if (((col >> (4 - i)) & 1) != 0) display[(y + j) * STRIDE + x + i] = c;
+      if (((col >> (4 - i)) & 1) != 0) canvas[(y + j) * SCREEN_W + x + i] = c;
     }
   }
 }
@@ -1215,18 +1204,16 @@ void text(uint8_t *s, int x, int y, int c) {
   }
 }
 
-// the frame around the 160x144 picture, in both buffers
+// the frame around the 160x144 picture
 void drawBorder() {
-  for (int pass = 0; pass < 2; pass++) {
-    clearScreen(0);
-    for (int y = picY - 4; y < picY + 148; y++) {
-      for (int x = picX - 4; x < picX + 164; x++) display[y * STRIDE + x] = C_FRAME;
-    }
-    for (int y = picY; y < picY + 144; y++) {
-      for (int x = picX; x < picX + 160; x++) display[y * STRIDE + x] = shade[0];
-    }
-    updateDisplay();
+  clearScreen(0);
+  for (int y = picY - 4; y < picY + 148; y++) {
+    for (int x = picX - 4; x < picX + 164; x++) canvas[y * SCREEN_W + x] = C_FRAME;
   }
+  for (int y = picY; y < picY + 144; y++) {
+    for (int x = picX; x < picX + 160; x++) canvas[y * SCREEN_W + x] = shade[0];
+  }
+  presentCanvas(canvas, SCREEN_W, SCREEN_H, 1);
 }
 
 // ===== the list of cartridges =====
@@ -1240,16 +1227,16 @@ int chooseRom() {
   int lastK;
   int seenE;
   int rows;
-  rows = (scrH - 20) / 8;
+  rows = (SCREEN_H - 20) / 8;
   n = romCount();
   sel = 0;
   lastK = 0;
   seenE = 0;
   while (1) {
     clearScreen(C_LIST);
-    text(txTitle, (scrW - 48) / 2, 4, C_SEL);
+    text(txTitle, (SCREEN_W - 48) / 2, 4, C_SEL);
     if (n == 0) {
-      text(txNone, (scrW - 144) / 2, scrH / 2 - 10, C_TEXT);
+      text(txNone, (SCREEN_W - 144) / 2, SCREEN_H / 2 - 10, C_TEXT);
     } else {
       first = sel - rows / 2;
       if (first < 0) first = 0;
@@ -1258,13 +1245,13 @@ int chooseRom() {
         if (i == sel) {
           c = C_SEL;
           for (int y = 18 + (i - first) * 8 - 1; y < 18 + (i - first) * 8 + 8; y++) {
-            for (int x = 6; x < scrW - 6; x++) display[y * STRIDE + x] = C_BAR;
+            for (int x = 6; x < SCREEN_W - 6; x++) canvas[y * SCREEN_W + x] = C_BAR;
           }
         }
-        romText(i, 10, 18 + (i - first) * 8, (scrW - 20) / 6, c);
+        romText(i, 10, 18 + (i - first) * 8, (SCREEN_W - 20) / 6, c);
       }
     }
-    updateDisplay();
+    presentCanvas(canvas, SCREEN_W, SCREEN_H, 1);
     if (n == 0) {
       delay(200);
     } else {
@@ -1290,7 +1277,7 @@ int chooseRom() {
 // ===== main =====
 int main()
 {
-   swapColorBytes(1);
+  swapColorBytes(1);
   int sel;
   int size;
   int t0;
@@ -1298,20 +1285,17 @@ int main()
   int frac;
   int now;
   int quit;
-  enableGraphicMode();
-  setPixelsize(pixelsize);
-  scrW = 800 / pixelsize;
-  scrH = 480 / pixelsize;
-  picX = (scrW - 160) / 2;
-  picY = (scrH - 144) / 2;
-  picOff = picY * STRIDE + picX;
+  enableDirectGraphicMode();
+  picX = (SCREEN_W - 160) / 2;
+  picY = (SCREEN_H - 144) / 2;
+  picOff = picY * SCREEN_W + picX;
   while (1) {
     sel = chooseRom();
     size = romLoad(sel);
     if (size < 32768) {
       clearScreen(C_LIST);
-      text(txFail, (scrW - 84) / 2, scrH / 2 - 4, C_TEXT);
-      updateDisplay();
+      text(txFail, (SCREEN_W - 84) / 2, SCREEN_H / 2 - 4, C_TEXT);
+      presentCanvas(canvas, SCREEN_W, SCREEN_H, 1);
       delay(2000);
     } else {
       startCart(size);
@@ -1326,7 +1310,7 @@ int main()
         drawFrame = 1;
         if (late > FRAME_MS + 1) drawFrame = 0;
         runFrame();
-        if (drawFrame == 1) updateDisplay();
+        if (drawFrame == 1) presentCanvas(canvas, SCREEN_W, SCREEN_H, 1);
         t0 = t0 + FRAME_MS;
         frac = frac + FRAME_FRAC;
         if (frac >= 1000) {

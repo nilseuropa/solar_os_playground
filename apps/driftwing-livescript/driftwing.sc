@@ -1,11 +1,8 @@
-// livescript: solarOSmatouch's examples/asm/driftwing.sc, copied by
-// tools/make_games.py (main() starts with swapColorBytes(1): the game's
-// colours have their two bytes swapped, as asm's frame buffer keeps them).
-// Ctrl+C ends it.
+// driftwing.sc, adapted from solarOSmatouch for LiveScript on SolarOS.
+// The game draws into an RGB565 canvas. Ctrl+C ends it.
 //
 // DRIFTWING - courier of the Hundred Isles. A flying game over a voxel
-// landscape, drawn by this script at 400x240: full screen (pixel size 2)
-// or in a window in the middle of the 800x480 panel (pixel size 1).
+// landscape. The 400x240 picture fits the display or appears in a centered window.
 //
 // You fly the little red courier plane of Driftwing Post, drawn in 3D
 // every picture (its propeller turning), over a world of four regions:
@@ -51,6 +48,7 @@
 
 #define SW 400
 #define SH 240
+uint16_t canvas[SW * SH];
 #define HALFW 200
 #define FOCAL 230
 #define FAR 300
@@ -117,7 +115,6 @@ int sprFill;
 int fontOff;
 int textOff;
 int routesOff;
-int orgOff;
 int frameNo;
 int pixelMode = 2;
 
@@ -391,12 +388,12 @@ void plotGlyph(int c, int x, int y, uint16_t ink)
             int yy = y + r * sc + sy2;
             if (yy < 0 || yy >= SH)
                continue;
-            int o = orgOff + yy * stride;
+            int o = yy * SW;
             for (int sx2 = 0; sx2 < sc; sx2++)
             {
                int xx = x + i * sc + sx2;
                if (xx >= 0 && xx < SW)
-                  display[o + xx] = ink;
+                  canvas[o + xx] = ink;
             }
          }
       }
@@ -516,9 +513,9 @@ void fillRect(int x, int y, int w, int h, uint16_t c)
    int y1 = imin(SH, y + h);
    for (int yy = y0; yy < y1; yy++)
    {
-      int o = orgOff + yy * stride;
+      int o = yy * SW;
       for (int xx = x0; xx < x1; xx++)
-         display[o + xx] = c;
+         canvas[o + xx] = c;
    }
 }
 
@@ -530,41 +527,15 @@ void dimRect(int x, int y, int w, int h, uint16_t c)
    int y1 = imin(SH, y + h);
    for (int yy = y0; yy < y1; yy++)
    {
-      int o = orgOff + yy * stride;
+      int o = yy * SW;
       for (int xx = x0 + ((x0 + yy) & 1); xx < x1; xx = xx + 2)
-         display[o + xx] = c;
+         canvas[o + xx] = c;
    }
 }
 
 void clearScreen(uint16_t c)
 {
    fillRect(0, 0, SW, SH, c);
-}
-
-// ------------------------------------------------------------------ the screen's mode
-
-void blankPanel()
-{
-   uint16_t black = col(0, 0, 0);
-   for (int k = 0; k < 2; k++)
-   {
-      for (int i = 0; i < 480 * stride; i++)
-         display[i] = black;
-      updateDisplay();
-   }
-}
-
-void setMode(int mode)
-{
-   pixelMode = mode;
-   // 1: the window, the picture as it is in the middle of the panel (the
-   // driver centres it: the picture is always at the top left of display)
-   if (mode == 1)
-      setResolution(W400x240);
-   else
-      setPixelsize(mode);
-   orgOff = 0;
-   blankPanel();
 }
 
 // ------------------------------------------------------------------ the route's look
@@ -720,15 +691,15 @@ void drawTerrain()
             int split = yb - side;
             if (split < top)
                split = top;
-            int o = orgOff + top * stride + x;
+            int o = top * SW + x;
             int zi = top * SW + x;
             for (int y = top; y < yb; y++)
             {
                if (y == split)
                   c = shadeD[k];
-               display[o] = c;
+               canvas[o] = c;
                zdep[zi] = zq;
-               o = o + stride;
+               o = o + SW;
                zi = zi + SW;
             }
             ybuf[x] = top;
@@ -744,7 +715,7 @@ void drawTerrain()
    {
       int yb = ybuf[x];
       int h = hzc[x];
-      int o = orgOff + x;
+      int o = x;
       int zi = x;
       for (int y = 0; y < yb; y++)
       {
@@ -753,9 +724,9 @@ void drawTerrain()
             d = 0;
          if (d > 719)
             d = 719;
-         display[o] = skyCol[d];
+         canvas[o] = skyCol[d];
          zdep[zi] = 255;
-         o = o + stride;
+         o = o + SW;
          zi = zi + SW;
       }
    }
@@ -820,7 +791,7 @@ void dot(int x, int y, int size, int zq, uint16_t c)
          if (xx < 0 || xx >= SW)
             continue;
          if (zq < zdep[yy * SW + xx])
-            display[orgOff + yy * stride + xx] = c;
+            canvas[yy * SW + xx] = c;
       }
    }
 }
@@ -844,7 +815,7 @@ void drawSpriteScaled(int id, int frame, int x, int y, int k, int zq)
       if (yy < 0 || yy >= SH)
          continue;
       int sy = (j * h) / dh;
-      int o = orgOff + yy * stride;
+      int o = yy * SW;
       for (int i = 0; i < dw; i++)
       {
          int xx = x0 + i;
@@ -854,7 +825,7 @@ void drawSpriteScaled(int id, int frame, int x, int y, int k, int zq)
             continue;
          uint16_t c = sprPix[src + sy * w + (i * w) / dw];
          if (c != KEY)
-            display[o + xx] = c;
+            canvas[o + xx] = c;
       }
    }
 }
@@ -870,7 +841,7 @@ void drawSprite(int id, int frame, int x, int y)
       int yy = y + j;
       if (yy < 0 || yy >= SH)
          continue;
-      int o = orgOff + yy * stride;
+      int o = yy * SW;
       for (int i = 0; i < w; i++)
       {
          int xx = x + i;
@@ -878,7 +849,7 @@ void drawSprite(int id, int frame, int x, int y)
             continue;
          uint16_t c = sprPix[src + j * w + i];
          if (c != KEY)
-            display[o + xx] = c;
+            canvas[o + xx] = c;
       }
    }
 }
@@ -934,11 +905,11 @@ void skyBlob(int cx, int cy, int rx, int ry, uint16_t c)
          half++;
       int x0 = imax(0, cx - half);
       int x1 = imin(SW - 1, cx + half);
-      int o = orgOff + y * stride;
+      int o = y * SW;
       int zi = y * SW;
       for (int x = x0; x <= x1; x++)
          if (zdep[zi + x] == 255)
-            display[o + x] = c;
+            canvas[o + x] = c;
    }
 }
 
@@ -1703,13 +1674,13 @@ void drawShadow()
       if (y < 0 || y >= SH)
          continue;
       int half = rx - (rx * dy * dy) / (ry * ry);
-      int o = orgOff + y * stride;
+      int o = y * SW;
       int zi = y * SW;
       for (int x = imax(0, cx - half); x <= imin(SW - 1, cx + half); x++)
       {
          int zd = zdep[zi + x];
          if (zd != 255 && zd + 3 >= zq)
-            display[o + x] = darker(display[o + x]);
+            canvas[o + x] = darker(canvas[o + x]);
       }
    }
 }
@@ -1826,7 +1797,7 @@ void fillTri(int x0, int y0, int x1, int y1, int x2, int y2, uint16_t c, int dit
       int a0 = e0;
       int a1 = e1;
       int a2 = e2;
-      int o = orgOff + y * stride;
+      int o = y * SW;
       int zi = y * SW;
       for (int x = minx; x <= maxx; x++)
       {
@@ -1835,7 +1806,7 @@ void fillTri(int x0, int y0, int x1, int y1, int x2, int y2, uint16_t c, int dit
             if (zq < zdep[zi + x])
             {
                if (dith == 0 || ((x + y + frameNo) & 1) == 0)
-                  display[o + x] = c;
+                  canvas[o + x] = c;
             }
          }
          a0 = a0 + ex0;
@@ -2067,7 +2038,7 @@ void drawMinimap()
    {
       int h = mmHalf[dy + MMR];
       int y = cy + dy;
-      int o = orgOff + y * stride;
+      int o = y * SW;
       // world (cells x 256) at the row's left end, and the step right
       int wx = px + (fy * (-h) - fx * dy) * 3;
       int wy = py + (-fx * (-h) - fy * dy) * 3;
@@ -2075,7 +2046,7 @@ void drawMinimap()
       int sy = -fx * 3;
       for (int x = cx - h; x <= cx + h; x++)
       {
-         display[o + x] = miniCol[(((wy >> 11) & 127) << 7) + ((wx >> 11) & 127)];
+         canvas[o + x] = miniCol[(((wy >> 11) & 127) << 7) + ((wx >> 11) & 127)];
          wx = wx + sx;
          wy = wy + sy;
       }
@@ -2086,13 +2057,13 @@ void drawMinimap()
    {
       int x = cx + ((isin8(a) * MMR) >> 8);
       int y = cy + ((icos8(a) * MMR) >> 8);
-      display[orgOff + y * stride + x] = rim;
-      display[orgOff + y * stride + x + 1] = rim;
+      canvas[y * SW + x] = rim;
+      canvas[y * SW + x + 1] = rim;
    }
    // letters: white dots; the next gate: yellow, on the rim when far
    for (int i = 0; i < nLetters; i++)
       if (letterGot[i] == 0 && miniPoint(letterX[i], letterY[i]) == 1)
-         display[orgOff + mmY * stride + mmX] = col(255, 255, 255);
+         canvas[mmY * SW + mmX] = col(255, 255, 255);
    if (nextGate < nGates)
    {
       miniPoint(gateX[nextGate], gateY[nextGate]);
@@ -2101,9 +2072,9 @@ void drawMinimap()
          gc = col(255, 140, 30);
       for (int k = -1; k <= 1; k++)
       {
-         display[orgOff + (mmY + k) * stride + mmX - 1] = gc;
-         display[orgOff + (mmY + k) * stride + mmX] = gc;
-         display[orgOff + (mmY + k) * stride + mmX + 1] = gc;
+         canvas[(mmY + k) * SW + mmX - 1] = gc;
+         canvas[(mmY + k) * SW + mmX] = gc;
+         canvas[(mmY + k) * SW + mmX + 1] = gc;
       }
    }
    // north (the map's -y... +y is the compass's N)
@@ -2366,7 +2337,7 @@ void readKeys()
       else if (k == KEY_P)
          showMs = 1 - showMs;
       else if (k == KEY_M)
-         setMode(3 - pixelMode);
+         pixelMode = 3 - pixelMode;
       else if (k == KEY_O)
          autoPilot = 1 - autoPilot;
       else if (k == KEY_C)
@@ -2429,14 +2400,13 @@ void renderWorld()
 
 int menuChoice = 0;
 int modeChoice = 0;
-// the title menu's row: 0..3 the routes, 4 and 5 the screen
+// the title menu's row: 0..5 the routes, 6 and 7 the screen
 int menuRow = 0;
 
 // the title: flying over the isles by itself; the route and the mode
 int title()
 {
-   if (pixelMode != 2)
-      setMode(2);
+   pixelMode = 2;
    loadRoute(0);
    uint32_t t0 = millis();
    // circling round the first route's start, above everything near
@@ -2464,7 +2434,7 @@ int title()
       setInk(col(255, 240, 220), col(20, 10, 30), 1);
       centreText("courier of the Hundred Isles", 54);
       // the menu: the five routes, free flight, then the two ways to
-      // show the game's 400x240 (as Wickwire's): the whole panel, or a
+      // show the game's 400x240 canvas fitted to the display, or in a
       // window in its middle
       dimRect(92, 92, 216, 122, col(10, 10, 40));
       for (int k = 0; k < 8; k++)
@@ -2486,9 +2456,9 @@ int title()
          if (k < 6)
             centreText(routeName(k), y);
          else if (k == 6)
-            centreText("PLAY FULL SCREEN (2x)", y);
+            centreText("PLAY FULL SCREEN", y);
          else
-            centreText("PLAY IN A WINDOW (1x)", y);
+            centreText("PLAY IN A WINDOW", y);
          // the screen chosen: a mark on its left
          if (k == 6 + modeChoice)
             fillRect(106, y + 2, 4, 4, col(255, 230, 120));
@@ -2497,7 +2467,7 @@ int title()
       setInk(col(180, 190, 230), col(10, 10, 30), 1);
       centreText("up/down choose   Enter fly / pick   Esc leave", 212);
       centreText("in the game: M screen  C camera  U/J tilt", 225);
-      updateDisplay();
+      presentCanvas(canvas, SW, SH, pixelMode == 2);
       int k = getKey();
       if (k == KEY_UP || k == KEY_W)
          menuRow = (menuRow + 7) % 8;
@@ -2517,8 +2487,7 @@ int title()
          {
             // on a route (or free flight): fly it
             menuChoice = menuRow;
-            if (modeChoice == 1)
-               setMode(1);
+            pixelMode = 2 - modeChoice;
             return 1;
          }
       }
@@ -2540,7 +2509,7 @@ void story(int off)
       int next = drawStoryPage(page, 44, 56, SW - 88, 14);
       setInk(col(170, 180, 220), col(0, 0, 0), 1);
       centreText("Enter", SH - 28);
-      updateDisplay();
+      presentCanvas(canvas, SW, SH, pixelMode == 2);
       if (waitKey() == 0)
          return;
       page = next;
@@ -2562,7 +2531,7 @@ void routeCard()
    drawText(" s", x, 130);
    setInk(col(200, 210, 240), col(0, 0, 0), 1);
    centreText("each gate gives 3 seconds back", 160);
-   updateDisplay();
+   presentCanvas(canvas, SW, SH, pixelMode == 2);
    delay(1800);
 }
 
@@ -2600,7 +2569,7 @@ void results(int won)
          drawText(" s", x, 146);
       }
       centreText("Enter", 166);
-      updateDisplay();
+      presentCanvas(canvas, SW, SH, pixelMode == 2);
       delay(30);
    }
    waitKey();
@@ -2641,7 +2610,7 @@ int fly(int n)
             centreText("Land and leave? Y / N", 106);
          else
             centreText("Leave this route? Y / N", 106);
-         updateDisplay();
+         presentCanvas(canvas, SW, SH, pixelMode == 2);
          while (true)
          {
             int k = getKey();
@@ -2657,7 +2626,7 @@ int fly(int n)
       {
          setInk(col(255, 255, 255), col(0, 0, 0), 3);
          centreText("PAUSED", 100);
-         updateDisplay();
+         presentCanvas(canvas, SW, SH, pixelMode == 2);
          waitKey();
          last = millis();
       }
@@ -2691,7 +2660,7 @@ int fly(int n)
       drawShadow();
       drawPlane();
       drawHud();
-      updateDisplay();
+      presentCanvas(canvas, SW, SH, pixelMode == 2);
       msFrame = millis() - t1;
       if (freeFlight == 1)
          continue;
@@ -2718,15 +2687,15 @@ int main()
       printfln("driftwing.wad must be next to the script");
       return 1;
    }
-   enableGraphicMode();
-   setMode(2);
+   enableDirectGraphicMode();
+   pixelMode = 2;
    fontOff = wadFind("FONT");
    textOff = wadFind("TEXT");
    routesOff = wadFind("ROUTES");
    clearScreen(col(0, 0, 0));
    setInk(col(255, 200, 120), col(0, 0, 0), 1);
    centreText("unfolding the map...", 116);
-   updateDisplay();
+   presentCanvas(canvas, SW, SH, pixelMode == 2);
    makeSines();
    makeDither();
    loadMap();

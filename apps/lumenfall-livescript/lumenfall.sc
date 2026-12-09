@@ -1,23 +1,15 @@
-// livescript: solarOSmatouch's examples/asm/lumenfall.sc, copied by
-// tools/make_games.py (main() starts with swapColorBytes(1): the game's
-// colours have their two bytes swapped, as asm's frame buffer keeps them).
-// Ctrl+C ends it.
+// lumenfall.sc, adapted from solarOSmatouch for LiveScript on SolarOS.
+// The game draws into an RGB565 canvas. Ctrl+C ends it.
 //
 // LUMENFALL - a lantern-bearer's run through four darkened lands.
 //
-// A side-scrolling platform game for the ESP32-S3-Touch-LCD-7 at 400x240
-// (setPixelsize(2) shows it on the whole 800x480 panel), in RGB565:
+// A side-scrolling platform game drawn into a 400x240 RGB565 canvas:
 // three parallax layers behind the level, 16x16 tiles, Wren and the
 // creatures of each land, a guardian at the end of every second level.
 //
-// Runs as examples/matouch/Lumenfall, in the matouch GameLauncher
-// (lumenfall.bin) and on SolarOS (livescript run lumenfall.bin, the WAD next to
-// it). lumenfall.wad holds every picture, the eight levels and the story:
+// lumenfall.wad holds every picture, the eight levels and the story.
 // tools/make_wad.py builds it from tools/art.py, tiles.py, sprites.py and
 // levels.py, and writes the generated part below.
-//
-// It always runs at 400x240, shown 2x on the whole panel (pixel size 2),
-// and takes no parameters: the same lumenfall.bin runs everywhere.
 //
 // Keys
 //   left / right (or Q / D, A)   run
@@ -114,6 +106,7 @@
 
 #define SW 400
 #define SH 240
+uint16_t canvas[SW * SH];
 #define ROWS 15
 #define MAXW 400
 #define LW 512
@@ -243,10 +236,6 @@ int levelNo;
 int bossLevel;
 
 // the screen
-int pixelSize;
-int orgX;
-int orgY;
-int orgOff;
 int camX;
 int camMin;
 int camMax;
@@ -512,16 +501,16 @@ void drawLayer(int which, int scroll, int y0, int y1)
    for (int y = y0; y < y1; y++)
    {
       int o = (y - ly) * LW;
-      int dst = orgOff + y * stride;
+      int dst = y * SW;
       if (y >= full)
       {
          int s = o + sx;
          for (int x = 0; x < n1; x++)
-            display[dst + x] = src[s + x];
+            canvas[dst + x] = src[s + x];
          int rest = SW - n1;
          int dd = dst + n1;
          for (int x = 0; x < rest; x++)
-            display[dd + x] = src[o + x];
+            canvas[dd + x] = src[o + x];
       }
       else
       {
@@ -530,7 +519,7 @@ void drawLayer(int which, int scroll, int y0, int y1)
          {
             uint16_t c = src[s + x];
             if (c != KEY)
-               display[dst + x] = c;
+               canvas[dst + x] = c;
          }
          int rest = SW - n1;
          int dd = dst + n1;
@@ -538,7 +527,7 @@ void drawLayer(int which, int scroll, int y0, int y1)
          {
             uint16_t c = src[o + x];
             if (c != KEY)
-               display[dd + x] = c;
+               canvas[dd + x] = c;
          }
       }
    }
@@ -562,9 +551,9 @@ void fillRect(int x, int y, int w, int h, uint16_t c)
    int y1 = imin(SH, y + h);
    for (int yy = y0; yy < y1; yy++)
    {
-      int o = orgOff + yy * stride;
+      int o = yy * SW;
       for (int xx = x0; xx < x1; xx++)
-         display[o + xx] = c;
+         canvas[o + xx] = c;
    }
 }
 
@@ -577,9 +566,9 @@ void dimRect(int x, int y, int w, int h, uint16_t c)
    int y1 = imin(SH, y + h);
    for (int yy = y0; yy < y1; yy++)
    {
-      int o = orgOff + yy * stride;
+      int o = yy * SW;
       for (int xx = x0 + ((x0 + yy) & 1); xx < x1; xx = xx + 2)
-         display[o + xx] = c;
+         canvas[o + xx] = c;
    }
 }
 
@@ -605,23 +594,23 @@ void drawTile(int t, int x, int y)
    {
       for (int j = j0; j < j1; j++)
       {
-         int o = orgOff + (y + j) * stride + x;
+         int o = (y + j) * SW + x;
          int s = src + j * 16;
          for (int i = i0; i < i1; i++)
-            display[o + i] = tilePix[s + i];
+            canvas[o + i] = tilePix[s + i];
       }
    }
    else
    {
       for (int j = j0; j < j1; j++)
       {
-         int o = orgOff + (y + j) * stride + x;
+         int o = (y + j) * SW + x;
          int s = src + j * 16;
          for (int i = i0; i < i1; i++)
          {
             uint16_t c = tilePix[s + i];
             if (c != KEY)
-               display[o + i] = c;
+               canvas[o + i] = c;
          }
       }
    }
@@ -642,7 +631,7 @@ void drawSprite(int id, int frame, int x, int y, int flip, int flash)
    uint16_t white = col(255, 255, 255);
    for (int j = j0; j < j1; j++)
    {
-      int o = orgOff + (y + j) * stride + x;
+      int o = (y + j) * SW + x;
       int s = src + j * w;
       if (flip == 0)
       {
@@ -653,7 +642,7 @@ void drawSprite(int id, int frame, int x, int y, int flip, int flash)
             {
                if (flash == 1)
                   c = white;
-               display[o + i] = c;
+               canvas[o + i] = c;
             }
          }
       }
@@ -667,7 +656,7 @@ void drawSprite(int id, int frame, int x, int y, int flip, int flash)
             {
                if (flash == 1)
                   c = white;
-               display[o + i] = c;
+               canvas[o + i] = c;
             }
          }
       }
@@ -721,12 +710,12 @@ void plotGlyph(int c, int x, int y, uint16_t ink)
             int yy = py + sy;
             if (yy < 0 || yy >= SH)
                continue;
-            int o = orgOff + yy * stride;
+            int o = yy * SW;
             for (int sx = 0; sx < sc; sx++)
             {
                int xx = px + sx;
                if (xx >= 0 && xx < SW)
-                  display[o + xx] = ink;
+                  canvas[o + xx] = ink;
             }
          }
       }
@@ -2954,25 +2943,14 @@ void fadeOut()
    uint16_t black = col(0, 0, 0);
    for (int step = 0; step < 4; step++)
    {
-         for (int y = 0; y < SH; y++)
-      {
-         int o = orgOff + y * stride;
-         int phase = ((y & 1) << 1) + step;
-         for (int x = (phase & 3); x < SW; x = x + 4)
-            display[o + x] = black;
-      }
-      // the other buffer gets the same pixels after the swap: draw it twice
-      updateDisplay();
       for (int y = 0; y < SH; y++)
       {
-         int o = orgOff + y * stride;
-         for (int s2 = 0; s2 <= step; s2++)
-         {
-            int phase = ((y & 1) << 1) + s2;
-            for (int x = (phase & 3); x < SW; x = x + 4)
-               display[o + x] = black;
-         }
+         int o = y * SW;
+         int phase = ((y & 1) << 1) + step;
+         for (int x = (phase & 3); x < SW; x = x + 4)
+            canvas[o + x] = black;
       }
+      presentCanvas(canvas, SW, SH, 1);
       delay(40);
    }
 }
@@ -2982,10 +2960,10 @@ void clearScreen(uint16_t c)
    fillRect(0, 0, SW, SH, c);
 }
 
-// a still with text, drawn into both buffers so it stays put
+// show the completed canvas
 void present()
 {
-   updateDisplay();
+   presentCanvas(canvas, SW, SH, 1);
 }
 
 void titleBackdrop(int scroll)
@@ -3050,15 +3028,13 @@ int title()
 {
    loadLand(0);
    uint32_t t0 = millis();
-   int scroll = 0;
    while (true)
    {
       uint32_t now = millis();
-      if (pixelSize == 2)
-         scroll = (now - t0) / 20;
+      int scroll = (now - t0) / 20;
       titleBackdrop(scroll);
       int lw = sprW[S_LOGO];
-      int bob = pixelSize == 2 ? isin((now - t0) / 12) / 21 : 0;
+      int bob = isin((now - t0) / 12) / 21;
       drawSprite(S_LOGO, 0, (SW - lw) / 2, 30 + bob, 0, 0);
       setInk(col(255, 232, 190), col(40, 16, 40), 1);
       centreText("a lantern-bearer's run through four darkened lands", 94);
@@ -3085,10 +3061,7 @@ int title()
          return 0;
       if (k == KEY_C)
          controlsScreen();
-      if (pixelSize == 1)
-         delay(60);
-      else
-         delay(10);
+      delay(10);
    }
    return 1;
 }
@@ -3400,16 +3373,7 @@ int main()
       printfln("lumenfall.wad must be next to the script");
       return 1;
    }
-   pixelSize = 2;
-   enableGraphicMode();
-   // 1: the 400x240 window in the middle of the panel, centred by the driver
-   if (pixelSize == 1)
-      setResolution(W400x240);
-   else
-      setPixelsize(pixelSize);
-   orgX = 0;
-   orgY = 0;
-   orgOff = orgY * stride + orgX;
+   enableDirectGraphicMode();
    clearScreen(col(0, 0, 0));
    setInk(col(255, 220, 140), col(0, 0, 0), 1);
    fontOff = wadFind("FONT");

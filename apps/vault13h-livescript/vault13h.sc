@@ -1,12 +1,9 @@
-// livescript: solarOSmatouch's examples/asm/vault13h.sc, copied by
-// tools/make_games.py (main() starts with swapColorBytes(1): the game's
-// colours have their two bytes swapped, as asm's frame buffer keeps them).
-// Ctrl+C ends it.
+// vault13h.sc, adapted from solarOSmatouch for LiveScript on SolarOS.
+// The game draws into an RGB565 canvas. Ctrl+C ends it.
 //
 // VAULT 13H -- a first-person maze shooter in the style of the early-90s VGA
 // games: a 320 x 240 picture in the 256 colours of the VGA default palette
-// (mode 13h), each pixel 2 x 2 on the panel: the game fills 640 x 480 in the
-// middle of the 800 x 480 screen, black bars on the sides.
+// (mode 13h), scaled to fit the active display.
 //   livescript run vault13h.sc        start in the keep (grey stone, blue banners)
 //   livescript run vault13h.sc 2      start in the crypt (red brick, torches)
 //   livescript run vault13h.sc 3      start in the base (teal metal, hazard stripes)
@@ -25,10 +22,10 @@
 // - sprites (drones, pickups) sorted far to near, clipped by zbuf[];
 // - the weapon, the status bar and the text on top.
 
-// the 320-pixel view starts 40 logical pixels in; rows 200..239 are the
-// status bar (#define lines take no trailing comment: it would be pasted in)
-#define VX 40
+// rows 200..239 are the status bar
 #define VW 320
+#define SCREEN_H 240
+uint16_t canvas[VW * SCREEN_H];
 #define VH 200
 #define HALF 100
 #define MAPW 24
@@ -989,7 +986,6 @@ void newGame()
 
 void castWalls()
 {
-   int st = stride;
    for (int x = 0; x < VW; x++)
    {
       float camX = 2.0 * x / VW - 1.0;
@@ -1080,36 +1076,35 @@ void castWalls()
       }
       if (bot > VH)
          bot = VH;
-      int off = VX + x;
+      int off = x;
       int odd = x & 1;
       for (int y = 0; y < top; y++)
       {
          if (odd)
-            display[off] = ceilB[y];
+            canvas[off] = ceilB[y];
          else
-            display[off] = ceilA[y];
-         off = off + st;
+            canvas[off] = ceilA[y];
+         off = off + VW;
       }
       for (int y = top; y < bot; y++)
       {
-         display[off] = colc[(tpos >> 16) & 63];
+         canvas[off] = colc[(tpos >> 16) & 63];
          tpos = tpos + step;
-         off = off + st;
+         off = off + VW;
       }
       for (int y = bot; y < VH; y++)
       {
          if (odd)
-            display[off] = ceilB[y];
+            canvas[off] = ceilB[y];
          else
-            display[off] = ceilA[y];
-         off = off + st;
+            canvas[off] = ceilA[y];
+         off = off + VW;
       }
    }
 }
 
 void drawSprites()
 {
-   int st = stride;
    int n = 0;
    for (int i = 0; i < ne; i++)
    {
@@ -1188,13 +1183,13 @@ void drawSprites()
             {
                int tcol = ((x - left) * 32) / h;
                int base = sp * 1024 + tcol;
-               int off = y0 * st + VX + x;
+               int off = y0 * VW + x;
                for (int y = y0; y < y1; y++)
                {
                   int c = spr[base + (((y - top) * 32) / h) * 32];
                   if (c != 0)
-                     display[off] = pal[shadeTab[sb + c]];
-                  off = off + st;
+                     canvas[off] = pal[shadeTab[sb + c]];
+                  off = off + VW;
                }
             }
          }
@@ -1204,13 +1199,12 @@ void drawSprites()
 
 void fillRect(int x, int y, int w, int h, int c)
 {
-   int st = stride;
    uint16_t col = pal[c];
    for (int j = y; j < y + h; j++)
    {
-      int off = j * st + VX + x;
+      int off = j * VW + x;
       for (int i = 0; i < w; i++)
-         display[off + i] = col;
+         canvas[off + i] = col;
    }
 }
 
@@ -1266,7 +1260,6 @@ void drawChar(int g, int x, int y, int sc, int c)
 {
    if (g == 255)
       return;
-   int st = stride;
    uint16_t col = pal[c];
    for (int r = 0; r < 8; r++)
    {
@@ -1277,9 +1270,9 @@ void drawChar(int g, int x, int y, int sc, int c)
          {
             for (int j = 0; j < sc; j++)
             {
-               int off = (y + r * sc + j) * st + VX + x + b * sc;
+               int off = (y + r * sc + j) * VW + x + b * sc;
                for (int i = 0; i < sc; i++)
-                  display[off + i] = col;
+                  canvas[off + i] = col;
             }
          }
       }
@@ -1458,7 +1451,6 @@ void drawFace()
    fillRect(148, 203, 30, 34, 16);
    fillRect(148, 203, 30, 1, 8);
    fillRect(148, 236, 30, 1, 9);
-   int st = stride;
    int lv = faceLevel();
    int ouch = 0;
    if (hurt > 0)
@@ -1468,12 +1460,12 @@ void drawFace()
       look = 0;
    for (int y = 0; y < 30; y++)
    {
-      int off = (205 + y) * st + VX + 151;
+      int off = (205 + y) * VW + 151;
       for (int x = 0; x < 24; x++)
       {
          int c = facePixel(x, y, lv, look, ouch);
          if (c != 0)
-            display[off + x] = pal[c];
+            canvas[off + x] = pal[c];
       }
    }
 }
@@ -1811,8 +1803,7 @@ void main()
 {
    swapColorBytes(1);
    int look = arg(0);
-   enableGraphicMode();
-   setResolution(M400x240);      // 2 x 2 panel pixels: 320 x 240 is 640 x 480
+   enableDirectGraphicMode();
    startTheme = 0;
    if (argc >= 1 && look >= 1 && look <= 3)
       startTheme = look - 1;
@@ -1843,6 +1834,6 @@ void main()
          dt = 0.1;
       step(dt);
       drawFrame();
-      updateDisplay();
+      presentCanvas(canvas, VW, SCREEN_H, 1);
    }
 }

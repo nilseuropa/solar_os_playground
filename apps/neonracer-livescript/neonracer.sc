@@ -1,13 +1,10 @@
-// livescript: solarOSmatouch's examples/asm/neonracer.sc, copied by
-// tools/make_games.py (main() starts with swapColorBytes(1): the game's
-// colours have their two bytes swapped, as asm's frame buffer keeps them).
-// Ctrl+C ends it.
+// neonracer.sc, adapted from solarOSmatouch for LiveScript on SolarOS.
+// The game draws into an RGB565 canvas. Ctrl+C ends it.
 //
-// the frame buffer's width, whatever the pixel size
-#define STRIDE 800
 // the screen, in script pixels
 #define SW 400
 #define SH 240
+uint16_t canvas[SW * SH];
 // the track: segments of SEG_LEN, the road 2 x ROAD_W wide
 #define NSEG 1000
 #define SEG_LEN 200
@@ -223,9 +220,9 @@ void fillRect(int x, int y, int w, int h, uint16_t c)
       h = SH - y;
    for (int j = 0; j < h; j++)
    {
-      int row = (y + j) * STRIDE + x;
+      int row = (y + j) * SW + x;
       for (int i = 0; i < w; i++)
-         display[row + i] = c;
+         canvas[row + i] = c;
    }
 }
 
@@ -236,9 +233,9 @@ void span(int y, int x0, int x1, uint16_t c)
       x0 = 0;
    if (x1 > SW)
       x1 = SW;
-   int row = y * STRIDE;
+   int row = y * SW;
    for (int x = x0; x < x1; x++)
-      display[row + x] = c;
+      canvas[row + x] = c;
 }
 
 // a character at (x, y), sc pixels a dot: a dark shadow down and to the
@@ -343,10 +340,10 @@ void drawSky()
 {
    for (int y = 0; y < SH; y++)
    {
-      int row = y * STRIDE;
+      int row = y * SW;
       uint16_t c = skyRow[y];
       for (int x = 0; x < SW; x++)
-         display[row + x] = c;
+         canvas[row + x] = c;
    }
    // the sun: a disc cut by bands that widen towards the horizon
    int cx = 200 - skyShift / 8 % 400;
@@ -375,7 +372,7 @@ void drawSky()
       fillRect(x, 120 - h, 1, h, cityColor);
       if ((x + skyShift / 3) % 7 == 3 && h > 12)
          for (int k = 4; k < h - 2; k = k + 5)
-            display[(120 - h + k) * STRIDE + x] = cityLight;
+            canvas[(120 - h + k) * SW + x] = cityLight;
    }
 }
 
@@ -1072,8 +1069,7 @@ int main()
 {
    swapColorBytes(1);
    // take the whole screen: the terminal stops drawing until main() ends
-   enableGraphicMode();
-   setPixelsize(2);           // 400x240, each 2x2 pixels
+   enableDirectGraphicMode();
    makeColors();
    buildTrack();
    bestLap = 0;
@@ -1102,7 +1098,7 @@ int main()
       drawRivals();
       drawPlayer();
       drawHud();
-      updateDisplay();
+      presentCanvas(canvas, SW, SH, 1);
       frame++;
    }
 }

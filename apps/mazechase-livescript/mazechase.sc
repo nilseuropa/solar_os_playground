@@ -1,11 +1,10 @@
-// livescript: solarOSmatouch's examples/asm/mazechase.sc, copied by
-// tools/make_games.py (main() starts with swapColorBytes(1): the game's
-// colours have their two bytes swapped, as asm's frame buffer keeps them).
-// Ctrl+C ends it.
+// mazechase.sc, adapted from solarOSmatouch for LiveScript on SolarOS.
+// The game draws into an RGB565 canvas. Ctrl+C ends it.
 //
-// the frame buffer's width, whatever the pixel size
-#define STRIDE 800
 // the maze: 27 x 25 tiles of 8 pixels, its top-left corner on the screen
+#define SCREEN_W 400
+#define SCREEN_H 240
+uint16_t canvas[SCREEN_W * SCREEN_H];
 #define W 27
 #define H 25
 #define MW 216
@@ -759,9 +758,9 @@ void fillRect(int x, int y, int w, int h, uint16_t c)
 {
    for (int j = 0; j < h; j++)
    {
-      int row = (y + j) * STRIDE + x;
+      int row = (y + j) * SCREEN_W + x;
       for (int i = 0; i < w; i++)
-         display[row + i] = c;
+         canvas[row + i] = c;
    }
 }
 
@@ -769,7 +768,7 @@ void fillRect(int x, int y, int w, int h, uint16_t c)
 void plot(int x, int y, uint16_t c)
 {
    if (x >= clipX0 && x < clipX1 && y >= 0 && y < 240)
-      display[y * STRIDE + x] = c;
+      canvas[y * SCREEN_W + x] = c;
 }
 
 // a character at (x, y), sc pixels a dot: a dark shadow down and to the
@@ -905,21 +904,21 @@ void drawWall(int x, int y, int e, int t, uint16_t edge)
    }
    // the corners: rounded where two sides meet, joined where a side goes on
    if ((e & 3) == 3)
-      display[(y + 1) * STRIDE + x + 1] = edge;
+      canvas[(y + 1) * SCREEN_W + x + 1] = edge;
    if ((e & 9) == 9)
-      display[(y + 1) * STRIDE + x + 6] = edge;
+      canvas[(y + 1) * SCREEN_W + x + 6] = edge;
    if ((e & 6) == 6)
-      display[(y + 6) * STRIDE + x + 1] = edge;
+      canvas[(y + 6) * SCREEN_W + x + 1] = edge;
    if ((e & 12) == 12)
-      display[(y + 6) * STRIDE + x + 6] = edge;
+      canvas[(y + 6) * SCREEN_W + x + 6] = edge;
    if ((e & 3) == 1 || (e & 3) == 2)
-      display[y * STRIDE + x] = edge;
+      canvas[y * SCREEN_W + x] = edge;
    if ((e & 9) == 1 || (e & 9) == 8)
-      display[y * STRIDE + x + 7] = edge;
+      canvas[y * SCREEN_W + x + 7] = edge;
    if ((e & 6) == 4 || (e & 6) == 2)
-      display[(y + 7) * STRIDE + x] = edge;
+      canvas[(y + 7) * SCREEN_W + x] = edge;
    if ((e & 12) == 4 || (e & 12) == 8)
-      display[(y + 7) * STRIDE + x + 7] = edge;
+      canvas[(y + 7) * SCREEN_W + x + 7] = edge;
 }
 
 void drawMaze()
@@ -1194,9 +1193,9 @@ void drawScene()
 {
    for (int y = 0; y < 240; y++)
    {
-      int row = y * STRIDE;
+      int row = y * SCREEN_W;
       for (int x = 0; x < 400; x++)
-         display[row + x] = black;
+         canvas[row + x] = black;
    }
    drawMaze();
    drawActors();
@@ -1207,8 +1206,7 @@ int main()
 {
    swapColorBytes(1);
    // take the whole screen: the terminal stops drawing until main() ends
-   enableGraphicMode();
-   setPixelsize(2);           // 400x240, each 2x2 pixels
+   enableDirectGraphicMode();
    makeColors();
    high = 0;
    clipX0 = 0;
@@ -1235,7 +1233,7 @@ int main()
       if (now - last > 100)
          last = now;
       drawScene();
-      updateDisplay();
+      presentCanvas(canvas, SCREEN_W, SCREEN_H, 1);
       frame++;
    }
 }

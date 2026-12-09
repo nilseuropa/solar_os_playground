@@ -1,7 +1,7 @@
 {
   "id": "vault13h-livescript",
   "name": "Vault 13H",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "runtime": "livescript",
   "entry": "vault13h.sc",
   "category": "games",
