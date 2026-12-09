@@ -1,0 +1,21 @@
+{
+  "id": "gameboy-livescript",
+  "name": "Game Boy Emulator",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "gameboy.sc",
+  "category": "games",
+  "description": "An emulator of the original Game Boy written in LiveScript; plays the .gb cartridges found on the device.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.3",
+  "tags": [
+    "emulator",
+    "gameboy",
+    "livescript",
+    "retro"
+  ],
+  "requires": [
+    "gfx",
+    "psram"
+  ]
+}

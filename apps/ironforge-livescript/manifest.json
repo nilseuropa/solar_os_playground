@@ -1,0 +1,21 @@
+{
+  "id": "ironforge-livescript",
+  "name": "Ironforge",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "ironforge.sc",
+  "category": "games",
+  "description": "A first-person shooter with stairs, ledges, doors, keys and monsters, in the style of the mid-90s.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.3",
+  "tags": [
+    "3d",
+    "fps",
+    "livescript",
+    "shooter"
+  ],
+  "requires": [
+    "gfx",
+    "psram"
+  ]
+}

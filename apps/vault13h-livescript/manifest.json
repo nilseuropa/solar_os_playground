@@ -1,0 +1,21 @@
+{
+  "id": "vault13h-livescript",
+  "name": "Vault 13H",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "vault13h.sc",
+  "category": "games",
+  "description": "A first-person maze shooter in 256 VGA colours: reach the exit past the drones guarding the vault.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.3",
+  "tags": [
+    "3d",
+    "fps",
+    "livescript",
+    "shooter"
+  ],
+  "requires": [
+    "gfx",
+    "psram"
+  ]
+}

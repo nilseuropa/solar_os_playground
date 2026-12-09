@@ -1,0 +1,20 @@
+{
+  "id": "wickwire-livescript",
+  "name": "Wickwire",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "wickwire.sc",
+  "category": "games",
+  "description": "A 3D platform game: a clockwork fox climbs a haunted keep to face the Bell-Wraith.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.3",
+  "tags": [
+    "3d",
+    "livescript",
+    "platformer"
+  ],
+  "requires": [
+    "gfx",
+    "psram"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "mazechase-livescript",
+  "name": "Maze Chase",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "mazechase.sc",
+  "category": "games",
+  "description": "Eat every dot of the maze while four drones hunt you, each in its own way.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.3",
+  "tags": [
+    "arcade",
+    "livescript",
+    "maze"
+  ],
+  "requires": [
+    "gfx",
+    "psram"
+  ]
+}
