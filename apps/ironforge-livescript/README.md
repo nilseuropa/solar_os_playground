@@ -5,7 +5,7 @@ A first-person shooter with the technology of the mid-90s: a grid of cells, each
 The monster, face, weapon, pickup and title art in `ironforge.wad` comes from the Freedoom project under its BSD licence (`ironforge-freedoom-COPYING.txt`). This is the biggest script in the catalog: compiling it takes several minutes.
 
 Requires SolarOS 4.19.3 or later on an ESP32-S3 with PSRAM, native module
-support, a display, a keyboard, and LiveScript 0.8.1 or later. The game
+support, a display, a keyboard, and LiveScript 0.8.2 or later. The game
 scales to fit the display and preserves its aspect ratio.
 
 ```text
@@ -24,7 +24,9 @@ Playground installs `ironforge.wad` beside `ironforge.sc`, where LiveScript load
 before the game starts. Keep the two files together if you copy the game to
 another directory.
 
-- Arrow keys or Z/Q/S/D to walk and turn.
+Letter keys below refer to their US QWERTY positions.
+
+- Arrow keys or WASD to walk and turn.
 - Space to fire (hold for more) and to start a game; E or Enter to use a door or the exit switch.
 - G or Tab for the next weapon, Escape to quit. Ctrl+C to exit.
 

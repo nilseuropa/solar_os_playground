@@ -9,7 +9,7 @@
 //   livescript run vault13h.sc 3      start in the base (teal metal, hazard stripes)
 // Each level changes the look: keep, crypt, base, keep... On the title
 // screen, 1 2 3 also pick the look to start in.
-// Arrows: walk and turn (held). Space: fire, and start. Escape: quit.
+// WASD or arrows: walk and turn (held). Space: fire, and start. Escape: quit.
 // Reach the green EXIT panel. Drones guard the vault: two hits each. Gold is
 // score, red-cross kits are health, green boxes are ammo.
 //
@@ -1709,22 +1709,6 @@ void updateEntities(float dt)
 
 void handleKey(int k)
 {
-   if (k == 122 || k == 90)
-      kUp = 1;
-   if (k == 115 || k == 83)
-      kDown = 1;
-   if (k == 113 || k == 81)
-      kLeft = 1;
-   if (k == 100 || k == 68)
-      kRight = 1;
-   if (k == 250)
-      kUp = 0;
-   if (k == 243)
-      kDown = 0;
-   if (k == 241)
-      kLeft = 0;
-   if (k == 228)
-      kRight = 0;
    if (state == 0 && k >= 49 && k <= 51)
    {
       // 1 2 3 on the title screen: the look to start in
@@ -1801,6 +1785,7 @@ void step(float dt)
 
 void main()
 {
+   usePhysicalKeys();
    swapColorBytes(1);
    int look = arg(0);
    enableDirectGraphicMode();
@@ -1832,6 +1817,10 @@ void main()
       last = now;
       if (dt > 0.1)
          dt = 0.1;
+      kUp = keyHeld('w') != 0 || keyHeld(128) != 0;
+      kDown = keyHeld('s') != 0 || keyHeld(129) != 0;
+      kLeft = keyHeld('a') != 0 || keyHeld(130) != 0;
+      kRight = keyHeld('d') != 0 || keyHeld(131) != 0;
       step(dt);
       drawFrame();
       presentCanvas(canvas, VW, SCREEN_H, 1);

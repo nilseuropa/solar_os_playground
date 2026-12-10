@@ -1,7 +1,7 @@
 {
   "id": "ironforge-livescript",
   "name": "Ironforge",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "runtime": "livescript",
   "entry": "ironforge.sc",
   "category": "games",

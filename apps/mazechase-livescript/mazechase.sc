@@ -696,13 +696,13 @@ void handleKey(int k)
    }
    if (demo)
       return;
-   if (k == 122 || k == 90)
+   if (k == 'w' || k == 128)
       wantDir = 0;
-   if (k == 113 || k == 81)
+   if (k == 'a' || k == 130)
       wantDir = 1;
-   if (k == 115 || k == 83)
+   if (k == 's' || k == 129)
       wantDir = 2;
-   if (k == 100 || k == 68)
+   if (k == 'd' || k == 131)
       wantDir = 3;
 }
 
@@ -1174,7 +1174,7 @@ void drawPanels()
    }
    else
    {
-      drawText(10, 190, "Z Q S D", 1, grey);
+      drawText(10, 190, "W A S D", 1, grey);
       drawText(10, 201, "TO MOVE", 1, grey);
    }
    if (phase == 0)
@@ -1204,6 +1204,7 @@ void drawScene()
 
 int main()
 {
+   usePhysicalKeys();
    swapColorBytes(1);
    // take the whole screen: the terminal stops drawing until main() ends
    enableDirectGraphicMode();

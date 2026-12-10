@@ -1,7 +1,7 @@
 {
   "id": "lumenfall-livescript",
   "name": "Lumenfall",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "runtime": "livescript",
   "entry": "lumenfall.sc",
   "category": "games",

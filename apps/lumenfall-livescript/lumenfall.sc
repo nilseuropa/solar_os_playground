@@ -112,12 +112,10 @@ uint16_t canvas[SW * SH];
 #define LW 512
 
 // what the keyboard gives (readKey() and keyHeld() characters)
-#define KEY_UP 122
-#define KEY_LEFT 113
-#define KEY_DOWN 115
-#define KEY_RIGHT 100
-#define KEY_A 97
-#define KEY_W 119
+#define KEY_UP 128
+#define KEY_DOWN 129
+#define KEY_LEFT 130
+#define KEY_RIGHT 131
 #define KEY_K 107
 #define KEY_F 102
 #define KEY_J 106
@@ -2905,7 +2903,7 @@ void readKeys()
    int k = getKey();
    while (k != 0)
    {
-      if (k == KEY_SPACE || k == KEY_UP || k == KEY_W || k == KEY_K)
+      if (k == KEY_SPACE || k == KEY_UP || k == 'w' || k == KEY_K)
          pressJump = 1;
       else if (k == KEY_F || k == KEY_J || k == KEY_X)
          pressFire = 1;
@@ -2913,10 +2911,10 @@ void readKeys()
          menuKey = k;
       k = getKey();
    }
-   kLeft = held(KEY_LEFT, KEY_A, 0);
-   kRight = held(KEY_RIGHT, 0, 0);
-   kDown = held(KEY_DOWN, 0, 0);
-   kJump = held(KEY_SPACE, KEY_UP, KEY_W) | held(KEY_K, 0, 0);
+   kLeft = held(KEY_LEFT, 'a', 0);
+   kRight = held(KEY_RIGHT, 'd', 0);
+   kDown = held(KEY_DOWN, 's', 0);
+   kJump = held(KEY_SPACE, KEY_UP, 'w') | held(KEY_K, 0, 0);
    kFire = held(KEY_F, KEY_J, KEY_X);
 }
 
@@ -2986,10 +2984,10 @@ void controlsScreen()
    centreText("THE KEYS", 16);
    setInk(col(230, 236, 255), col(0, 0, 0), 1);
    int y = 50;
-   drawText("Left, right (Q D, A)", 40, y);
+   drawText("Left, right (A D)", 40, y);
    drawText("run", 250, y);
    y = y + 14;
-   drawText("Space, up (Z W K)", 40, y);
+   drawText("Space, Up (W K)", 40, y);
    drawText("jump - hold it for height", 250, y);
    y = y + 14;
    drawText("F (J X)", 40, y);
@@ -2998,7 +2996,7 @@ void controlsScreen()
    drawText("Down (S)", 40, y);
    drawText("crouch", 250, y);
    y = y + 14;
-   drawText("Down and jump", 40, y);
+   drawText("Down (S) and jump", 40, y);
    drawText("drop through a ledge", 250, y);
    y = y + 14;
    drawText("Enter", 40, y);
@@ -3367,6 +3365,7 @@ void newGame()
 
 int main()
 {
+   usePhysicalKeys();
    swapColorBytes(1);
    if (wadLoaded == 0)
    {

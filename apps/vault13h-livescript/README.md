@@ -3,7 +3,7 @@
 A first-person maze shooter in the style of the early-90s VGA games: a 320x240 picture in the 256 colours of the VGA default palette. Reach the green EXIT panel; drones guard the vault and take two hits each. Gold is score, red-cross kits are health, green boxes are ammo. Each level changes the look: keep, crypt, base.
 
 Requires SolarOS 4.19.3 or later on an ESP32-S3 with PSRAM, native module
-support, a display, a keyboard, and LiveScript 0.8.1 or later. The game
+support, a display, a keyboard, and LiveScript 0.8.2 or later. The game
 scales to fit the display and preserves its aspect ratio.
 
 ```text
@@ -18,7 +18,9 @@ playground install vault13h-livescript
 playground run vault13h-livescript
 ```
 
-- Arrow keys to walk and turn (held).
+Letter keys below refer to their US QWERTY positions.
+
+- Arrow keys or WASD to walk and turn (held).
 - Space to fire and to start; 1, 2 or 3 on the title screen picks the look to start in.
 - Escape to quit. Ctrl+C to exit.
 
