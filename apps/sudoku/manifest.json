@@ -1,0 +1,13 @@
+{
+  "id": "sudoku",
+  "name": "Sudoku",
+  "version": "1.0.0",
+  "runtime": "lua",
+  "entry": "sudoku.lua",
+  "category": "games",
+  "description": "Touch Sudoku for e-paper. Portrait or landscape, hints that never show the digit, autosave.",
+  "author": "Stephen Harrington",
+  "min_solaros": "4.19.1",
+  "tags": ["sudoku", "puzzle", "touch", "e-paper"],
+  "requires": ["display", "gfx"]
+}
