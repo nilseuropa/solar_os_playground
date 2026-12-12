@@ -306,6 +306,30 @@
       "version": "1.1.0"
     },
     {
+      "archive": "packages/sudoku/1.0.0/sudoku-1.0.0.sopkg",
+      "author": "Stephen Harrington",
+      "category": "games",
+      "description": "Touch Sudoku for e-paper. Portrait or landscape, hints that never show the digit, autosave.",
+      "entry": "sudoku.lua",
+      "id": "sudoku",
+      "min_solaros": "4.19.1",
+      "name": "Sudoku",
+      "requires": [
+        "display",
+        "gfx"
+      ],
+      "runtime": "lua",
+      "sha256": "e389c65a304eb1e53d5daeeee207b6735238b9f53979f80f6db34fef349d08d5",
+      "size": 13426,
+      "tags": [
+        "e-paper",
+        "puzzle",
+        "sudoku",
+        "touch"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "archive": "packages/chromatic-tuner/1.0.0/chromatic-tuner-1.0.0.sopkg",
       "author": "SolarOS",
       "category": "music",
