@@ -275,6 +275,30 @@
       "version": "1.0.0"
     },
     {
+      "archive": "packages/bl3d/1.0.0/bl3d-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "games",
+      "description": "Rotate falling polycubes in three dimensions and fill entire layers to clear the well.",
+      "entry": "bl3d.sc",
+      "id": "bl3d",
+      "min_solaros": "4.19.3",
+      "name": "BL3D",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "b5606f8dff64f0e01ec90ef67cb1de5f33c150b08bde3244e5996a21a1e2ff95",
+      "size": 9307,
+      "tags": [
+        "3d",
+        "arcade",
+        "livescript",
+        "puzzle"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "archive": "packages/driftwing-livescript/1.0.3/driftwing-livescript-1.0.3.sopkg",
       "author": "Yves Bazin",
       "category": "games",
