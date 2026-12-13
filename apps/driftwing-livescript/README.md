@@ -18,11 +18,10 @@ playground install driftwing-livescript
 playground run driftwing-livescript
 ```
 
-Playground installs `driftwing.wad` beside `driftwing.sc`, where LiveScript loads it
-before the game starts. Keep the two files together if you copy the game to
-another directory. Installation needs about 3.1 MB of free space for the
-download and extracted files. Use `playground install driftwing-livescript sd`
-if you need to install on an SD card.
+Playground installs `driftwing.wad`, `heightmap.raw`, and `colormap.raw` beside
+`driftwing.sc`. Keep these files together if you copy the game to another
+directory. Allow about 3.5 MB for the download and extracted files. Use
+`playground install driftwing-livescript sd` to install on an SD card.
 
 Letter keys below refer to their US QWERTY positions.
 

@@ -1,3 +1,4 @@
 * text=auto eol=lf
 
 *.sopkg -text
+apps/driftwing-livescript/*.raw binary

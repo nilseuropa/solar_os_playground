@@ -275,7 +275,7 @@
       "version": "1.0.0"
     },
     {
-      "archive": "packages/driftwing-livescript/1.0.2/driftwing-livescript-1.0.2.sopkg",
+      "archive": "packages/driftwing-livescript/1.0.3/driftwing-livescript-1.0.3.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "Fly a courier plane through gates over an endless voxel landscape of four island regions.",
@@ -288,15 +288,15 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "a3da5143be3adde0fbca9ea6af9bf5624617b8438f17e1818bfaf6f440ce929e",
-      "size": 1396015,
+      "sha256": "fef83c251112615d6c58d749636bd6d585d1cc54f34928b7c31f8729a752cd51",
+      "size": 1280321,
       "tags": [
         "3d",
         "flying",
         "livescript",
         "voxel"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "archive": "packages/gameboy-library/1.0.4/gameboy-library-1.0.4.sopkg",

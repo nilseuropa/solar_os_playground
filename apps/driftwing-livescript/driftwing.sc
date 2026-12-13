@@ -15,8 +15,8 @@
 // time of day). A minimap (top right) turns with the plane; the
 // altimeter (left) shows the plane over the ground under it.
 //
-// The landscape: a 1024x1024 heightmap and colour map (driftwing.wad,
-// made by tools/terrain.py and make_wad.py), wrapping, so the world goes
+// The landscape: a 1024x1024 heightmap and colour map (heightmap.raw and
+// colormap.raw, extracted from the original terrain WAD), wrapping, so the world goes
 // on for ever. It is drawn column by column, near to far: each step of
 // distance gives a line across the map; each screen column takes its
 // cell's height, projects it, and draws only what rises above what is
@@ -80,8 +80,8 @@ uint16_t canvas[SW * SH];
 // ------------------------------------------------------------------ memory
 
 uint8_t ubuf[20000];
-uint8_t hmap[1048576];
-uint8_t cmap[1048576];
+uint8_t hmap[MAPN * MAPN];
+uint8_t cmap[MAPN * MAPN];
 uint8_t palR[256];
 uint8_t palG[256];
 uint8_t palB[256];
@@ -230,8 +230,8 @@ int wd16(int o)
    return wad[o] | (wad[o + 1] << 8);
 }
 
-// a compressed lump into ubuf (into: 0), hmap (1) or cmap (2)
-int unpackTo(char *name, int into)
+// Unpack a compressed lump into the shared scratch buffer.
+int unpack(char *name)
 {
    int off = wadFind(name);
    if (off < 0)
@@ -246,15 +246,8 @@ int unpackTo(char *name, int into)
       if (t < 128)
       {
          int cnt = t + 1;
-         if (into == 1)
-            for (int k = 0; k < cnt; k++)
-               hmap[o + k] = wad[i + k];
-         else if (into == 2)
-            for (int k = 0; k < cnt; k++)
-               cmap[o + k] = wad[i + k];
-         else
-            for (int k = 0; k < cnt; k++)
-               ubuf[o + k] = wad[i + k];
+         for (int k = 0; k < cnt; k++)
+            ubuf[o + k] = wad[i + k];
          i = i + cnt;
          o = o + cnt;
       }
@@ -263,30 +256,19 @@ int unpackTo(char *name, int into)
          int ln = (t & 127) + 3;
          int d = wad[i] | (wad[i + 1] << 8);
          i = i + 2;
-         if (into == 1)
-            for (int k = 0; k < ln; k++)
-               hmap[o + k] = hmap[o + k - d];
-         else if (into == 2)
-            for (int k = 0; k < ln; k++)
-               cmap[o + k] = cmap[o + k - d];
-         else
-            for (int k = 0; k < ln; k++)
-               ubuf[o + k] = ubuf[o + k - d];
+         for (int k = 0; k < ln; k++)
+            ubuf[o + k] = ubuf[o + k - d];
          o = o + ln;
       }
    }
    return n;
 }
 
-int unpack(char *name)
+int loadMap()
 {
-   return unpackTo(name, 0);
-}
-
-void loadMap()
-{
-   unpackTo("HMAP", 1);
-   unpackTo("CMAP", 2);
+   if (loadFile("heightmap.raw", hmap, MAPN * MAPN) != MAPN * MAPN ||
+       loadFile("colormap.raw", cmap, MAPN * MAPN) != MAPN * MAPN)
+      return 0;
    int p = wadFind("PAL");
    for (int i = 0; i < 256; i++)
    {
@@ -294,6 +276,7 @@ void loadMap()
       palG[i] = wad[p + i * 3 + 1];
       palB[i] = wad[p + i * 3 + 2];
    }
+   return 1;
 }
 
 // the minimap: a colour every 8 cells; the regions the same
@@ -2697,7 +2680,11 @@ int main()
    presentCanvas(canvas, SW, SH, pixelMode == 2);
    makeSines();
    makeDither();
-   loadMap();
+   if (loadMap() == 0)
+   {
+      printfln("Driftwing needs heightmap.raw and colormap.raw beside the script");
+      return 1;
+   }
    sprFill = 0;
    loadSprite("BALLOON", S_BALLOON);
    loadSprite("BIRD", S_BIRD);
