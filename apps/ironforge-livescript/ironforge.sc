@@ -3219,6 +3219,52 @@ void step()
    updateThings();
 }
 
+// The touch screen, one finger, as those bits. The zones scale with the
+// screen (here in 800 x 480):
+//   +-------+---------------------------+-------+
+//   | quit  |          forward          |  gun  |   corners 120 x 100
+//   +-------+                           +-------+
+//   | turn  |---------------------------| turn  |   the upper half of a
+//   | left  |    fire     |    use      | right |   side band also walks
+//   |-------|---------------------------|-------|   forward
+//   |       |           back            |       |
+//   +-------+---------------------------+-------+
+//    0..199           200..599           600..799
+// 128: quit (the top-left corner)
+uint32_t touchBits()
+{
+   if (touched() == 0)
+      return 0;
+   int x = touchX() * 800 / touchWidth();
+   int y = touchY() * 480 / touchHeight();
+   if (y < 100)
+   {
+      if (x < 120)
+         return 128;                            // quit
+      if (x >= 680)
+         return 64;                             // the next gun
+   }
+   if (x < 200)
+   {
+      if (y < 240)
+         return 1 | 4;
+      return 1;
+   }
+   if (x >= 600)
+   {
+      if (y < 240)
+         return 2 | 4;
+      return 2;
+   }
+   if (y < 160)
+      return 4;
+   if (y >= 320)
+      return 8;
+   if (x < 400)
+      return 16;                                // fire; starts a game
+   return 32;                                   // use: a door, the switch
+}
+
 // the keys held, a bit each as B_LEFT... number them
 uint32_t keyBits()
 {
@@ -3237,7 +3283,7 @@ uint32_t keyBits()
       b = b | 32;
    if (keyHeld(103) == 1 || keyHeld(9) == 1)    // g, Tab
       b = b | 64;
-   return b;
+   return b | touchBits();
 }
 
 int main()
@@ -3268,6 +3314,8 @@ int main()
          last = last + STEP_MS;
          before = held;
          held = keyBits();
+         if ((held & 128) != 0)
+            return 0;                           // the quit corner
          step();
       }
       drawFrame();

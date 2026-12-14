@@ -50,6 +50,30 @@
       "version": "1.0.0"
     },
     {
+      "archive": "packages/ballshader-livescript/1.0.0/ballshader-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "examples",
+      "description": "A chrome ball bouncing over a checkerboard, ray traced by a LiveScript shader on the ESP32-S3's vector unit.",
+      "entry": "ballshader.sc",
+      "id": "ballshader-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Ball Shader",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "963f2c20f05d11a2f9fa98e5e41d1c1432462b00721db176494aa3eeb55bd0cc",
+      "size": 4388,
+      "tags": [
+        "demo",
+        "graphics",
+        "livescript",
+        "shader"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "archive": "packages/boing/1.0.0/boing-1.0.0.sopkg",
       "author": "SolarOS",
       "category": "examples",
@@ -348,7 +372,7 @@
       "version": "1.0.4"
     },
     {
-      "archive": "packages/gt32-livescript/1.0.0/gt32-livescript-1.0.0.sopkg",
+      "archive": "packages/gt32-livescript/1.1.0/gt32-livescript-1.1.0.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "Drive and walk through a 3D city with traffic, pedestrians, and missions.",
@@ -361,8 +385,8 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "e09327c5252d38ffea375943f4cc11c551ba2257b80d7d653b20b40039d4bae3",
-      "size": 40540,
+      "sha256": "9989c75e3f110e88f8b0a2e4af75c0bfa657597eb6a52cbec179eebecd3a29d5",
+      "size": 41167,
       "tags": [
         "3d",
         "driving",
@@ -370,7 +394,7 @@
         "livescript",
         "sandbox"
       ],
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "archive": "packages/hearth/1.0.0/hearth-1.0.0.sopkg",
@@ -397,7 +421,7 @@
       "version": "1.0.0"
     },
     {
-      "archive": "packages/ironforge-livescript/1.0.2/ironforge-livescript-1.0.2.sopkg",
+      "archive": "packages/ironforge-livescript/1.1.0/ironforge-livescript-1.1.0.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "A first-person shooter with stairs, ledges, doors, keys and monsters, in the style of the mid-90s.",
@@ -410,15 +434,15 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "4f4910a2f15c6622091bf50d85f822fef73e09b0909b50e8464c64da05e8a079",
-      "size": 123796,
+      "sha256": "d4a282f3cf55b5a6459273d24767de3689dca5827cbc8e049daea4e9755e90ee",
+      "size": 124385,
       "tags": [
         "3d",
         "fps",
         "livescript",
         "shooter"
       ],
-      "version": "1.0.2"
+      "version": "1.1.0"
     },
     {
       "archive": "packages/lumenfall-livescript/1.0.2/lumenfall-livescript-1.0.2.sopkg",
