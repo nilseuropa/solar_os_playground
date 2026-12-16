@@ -1,46 +1,84 @@
-static void box(Tracker *t, int x, int y, int w, int h, bool ink)
+bool update_layout(Tracker *t)
 {
-    int left = limit(x, 0, width(t)) * t->scale;
-    int right = limit(x+w, 0, width(t)) * t->scale;
-    int top = limit(y, 0, height(t)) * t->scale;
-    int bottom = limit(y+h, 0, height(t)) * t->scale;
-    for (int py = top; py < bottom; ++py) {
-        uint8_t *row = t->frame + py * t->stride;
-        for (int px = left; px < right; ++px) {
-            uint8_t mask = 1U << (px & 7);
-            if (ink) row[px >> 3] |= mask;
-            else row[px >> 3] &= ~mask;
-        }
-    }
+    uint16_t w = 0, h = 0;
+    if (!t->gfx_api->dimensions(t->gfx, &w, &h)) return false;
+    TrackerLayout *l = &t->layout;
+    if (w == l->width && h == l->height) return false;
+
+    // Baselines and heights follow the firmware's regular mono faces.
+    static const struct {
+        unsigned min_width, min_height;
+        solar_os_gfx_font_t font;
+        int baseline, row;
+    } faces[] = {
+        {400, 310, SOLAR_OS_GFX_FONT_MONO_20, 18, 24},
+        {350, 260, SOLAR_OS_GFX_FONT_MONO_18, 16, 22},
+        {220, 210, SOLAR_OS_GFX_FONT_MONO_16, 15, 20},
+        {168, 160, SOLAR_OS_GFX_FONT_MONO_14, 13, 17},
+        {0, 0, SOLAR_OS_GFX_FONT_MONO_12, 11, 15},
+    };
+    unsigned face = 0;
+    while (w < faces[face].min_width || h < faces[face].min_height) ++face;
+    t->help_top = 0;
+    l->width = w;
+    l->height = h;
+    l->row = faces[face].row;
+    l->baseline = faces[face].baseline;
+    l->font = faces[face].font;
+    t->gfx_api->set_font(t->gfx, l->font);
+    l->advance = t->gfx_api->text_advance(t->gfx, "0", 1);
+    if (l->advance < 1) l->advance = 1;
+    return true;
 }
 
-static void text(Tracker *t, int x, int y, int clip, const char *string, bool ink)
+static void ink(Tracker *t, bool black)
 {
-    unsigned scale = t->scale;
-    for (const unsigned char *p = (const unsigned char *)string; *p && x+5 <= clip; ++p, x += 6) {
-        if (x < 0 || y < 0 || y+8 > height(t)) continue;
-        unsigned c = (*p >= 32 && *p <= 126) ? *p : '?';
-        for (unsigned gy = 0; gy < 8; ++gy) {
-            unsigned bits = font[c - 32][gy];
-            for (unsigned gx = 0; gx < 5; ++gx) {
-                if (!(bits & (16U >> gx))) continue;
-                unsigned px = (x + gx) * scale, py = (y + gy) * scale;
-                for (unsigned sy = 0; sy < scale; ++sy) {
-                    uint8_t *row = t->frame + (py + sy) * t->stride;
-                    for (unsigned sx = 0; sx < scale; ++sx) {
-                        unsigned column = px + sx;
-                        uint8_t mask = 1U << (column & 7);
-                        if (ink) row[column >> 3] |= mask;
-                        else row[column >> 3] &= ~mask;
-                    }
-                }
-            }
-        }
-    }
+    t->gfx_api->set_color(t->gfx, black ? SOLAR_OS_GFX_COLOR_BLACK : SOLAR_OS_GFX_COLOR_WHITE);
+}
+
+static void box(Tracker *t, int x, int y, int w, int h, bool black)
+{
+    if (w <= 0 || h <= 0) return;
+    ink(t, black);
+    t->gfx_api->fill_rect(t->gfx, x, y, w, h);
+}
+
+static size_t fit(Tracker *t, int pixels, const char *string)
+{
+    if (pixels <= 0) return 0;
+    return t->gfx_api->text_fit(t->gfx, string, strlen(string), pixels, NULL);
+}
+
+static void span(Tracker *t, int x, int y, const char *string, size_t count, bool black)
+{
+    if (!count) return;
+    ink(t, black);
+    t->gfx_api->text_span(t->gfx, x, y+t->layout.baseline, string, count);
+}
+
+static void text(Tracker *t, int x, int y, int right, const char *string, bool black)
+{
+    span(t, x, y, string, fit(t, right-x, string), black);
 }
 
 static void field(Tracker *t, int x, int y, int w, const char *s, bool selected)
 {
-    if (selected) box(t, x, y, w, ROW_HEIGHT, true);
-    text(t, x + 2, y + 2, x + w - 1, s, !selected);
+    if (selected) box(t, x, y, w, t->layout.row, true);
+    text(t, x+2, y, x + w - 2, s, !selected);
+}
+
+static void right_field(Tracker *t, int x, int y, int w, const char *label, unsigned value, bool selected)
+{
+    char digits[12];
+    snprintf(digits, sizeof(digits), "%u", value);
+    int number_x = x+w-3 - (int)strlen(digits)*t->layout.advance;
+    if (selected) box(t, x, y, w, t->layout.row, true);
+    text(t, x+2, y, number_x-3, label, !selected);
+    text(t, number_x, y, x+w-2, digits, !selected);
+}
+
+static void cursor(Tracker *t, int x, int y, const char *string, int count)
+{
+    box(t, x, y, count*t->layout.advance, t->layout.row, true);
+    span(t, x, y, string, count, false);
 }

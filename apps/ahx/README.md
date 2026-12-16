@@ -3,12 +3,14 @@
 AHX is a four-channel chiptune tracker for SolarOS. It opens, plays, edits, and
 saves Amiga AHX modules, including AHX0 and AHX1. Its monochrome layout puts the
 song order above the four track lanes. The instrument page pairs synthesis
-parameters with the instrument's performance list.
+parameters with the instrument's performance list. Text uses SolarOS mono fonts
+sized for the current canvas. Smaller displays scroll the track lanes or show
+one editor pane at a time.
 
 ## Run
 
 Install the native C compiler with `pkg install cc` if needed. The tracker
-requires an ESP32-S3 with PSRAM, a display of at least 128 × 120 pixels, and an
+requires an ESP32-S3 with PSRAM, a display of at least 96 × 64 logical pixels, and an
 available SolarOS audio output. Start it from a display shell:
 
 ```text

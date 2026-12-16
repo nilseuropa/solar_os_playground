@@ -14,6 +14,11 @@ typedef struct {
 } Playhead;
 
 typedef struct {
+    int width, height, advance, row, baseline;
+    solar_os_gfx_font_t font;
+} TrackerLayout;
+
+typedef struct {
     const solar_os_native_foreground_api_v1_t *os;
     const solar_os_native_midi_api_v1_t *midi;
     solar_os_native_handle_t subscription;
@@ -21,9 +26,8 @@ typedef struct {
     struct hvl_tune *player;
     const solar_os_native_gfx_api_v1_t *gfx_api;
     solar_os_gfx_t *gfx;
-    uint8_t *frame;
+    TrackerLayout layout;
     int16_t pcm[AUDIO_BLOCK * 2];
-    unsigned width, height, stride, scale;
     unsigned rate, channels, audio_fraction, samples_to_tick;
     Playhead live_playhead, playhead;
     unsigned midi_note, midi_channel, velocity;
@@ -39,6 +43,7 @@ typedef struct {
     unsigned input_cursor;
 } Tracker;
 
+bool update_layout(Tracker *tracker);
 void draw_tracker(Tracker *tracker);
 void handle_key(Tracker *tracker, unsigned key, bool repeat);
 void enter_note(Tracker *tracker, unsigned note);

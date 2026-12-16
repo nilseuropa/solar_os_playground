@@ -1,7 +1,7 @@
 {
   "id": "ahx",
   "name": "AHX",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "runtime": "c",
   "entry": "build/ahx.elf",
   "category": "music",
