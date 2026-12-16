@@ -279,6 +279,24 @@ def write_package(directory: Path, manifest: dict[str, object], output: Path) ->
             archive.writestr(info, package_file_bytes(source))
 
 
+def copy_retained_packages(output_root: Path) -> None:
+    retained = load_json(ROOT / "retained-packages.json")
+    if not isinstance(retained, dict):
+        raise ValueError("retained-packages.json must map archive paths to SHA-256 digests")
+    for path, digest in retained.items():
+        relative = safe_relative(path, "retained archive")
+        if not relative.startswith("packages/") or not relative.endswith(".sopkg"):
+            raise ValueError(f"retained archive must be a package path: {relative}")
+        output = output_root / relative
+        if output.exists():
+            raise ValueError(f"current package cannot be retained: {relative}")
+        data = (DIST / relative).read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f"retained package checksum mismatch: {relative}")
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_bytes(data)
+
+
 def build(output_root: Path) -> dict[str, object]:
     categories = validate_categories()
     category_ids = {str(item["id"]) for item in categories}
@@ -307,6 +325,7 @@ def build(output_root: Path) -> dict[str, object]:
 
     if len(apps) > MAX_APPS:
         raise ValueError(f"catalog contains more than {MAX_APPS} applications")
+    copy_retained_packages(output_root)
     apps.sort(key=lambda item: (str(item["category"]), str(item["name"]).casefold()))
     catalog = {
         "schema": "solaros.playground.catalog",

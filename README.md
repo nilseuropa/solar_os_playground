@@ -34,7 +34,7 @@ device. See the [LiveScript guide](https://github.com/nilseuropa/solaros-livescr
 ## Fix a failing catalog check
 
 GitHub Actions regenerates the catalog and checks that the committed `dist/`
-directory exactly matches the current `apps/` and `categories.json` contents.
+directory matches the current `apps/`, `categories.json`, and retained packages.
 If the check reports `dist output is stale`, regenerate the distribution from
 the repository root and commit the result to your pull request branch:
 
@@ -44,6 +44,10 @@ git status
 git add dist/
 git commit -m "Regenerate catalog distribution"
 ```
+
+`retained-packages.json` lists previously published archives that must stay
+available for devices with a cached catalog. Keep the listed archives in `dist/`
+with their original bytes. The catalogs list the current app versions.
 
 ## Repository URL
 
