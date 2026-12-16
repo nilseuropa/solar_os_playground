@@ -1,5 +1,4 @@
 #include "app.h"
-#include "font.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,6 +12,7 @@ static const char *const song_fields[] = {
 };
 static const char *const waves[] = {"Hold", "Triangle", "Saw", "Square", "Noise"};
 static const char effect_digits[] = "012345CF";
+static const char hex[] = "0123456789ABCDEF";
 
 typedef struct {
     const char *name;
@@ -67,7 +67,6 @@ static const char *const help[] = {
 };
 
 #define COUNT(a) (sizeof(a) / sizeof((a)[0]))
-#define ROW_HEIGHT 11
 
 static int limit(int value, int lo, int hi)
 {
@@ -75,9 +74,6 @@ static int limit(int value, int lo, int hi)
     if (value > hi) return hi;
     return value;
 }
-
-static int width(const Tracker *t) { return t->width / t->scale; }
-static int height(const Tracker *t) { return t->height / t->scale; }
 
 #include "canvas.inc"
 
@@ -106,83 +102,94 @@ static void note_name(unsigned note, char result[4])
 static void draw_tracks(Tracker *t, int top, int end)
 {
     const AhxSong *s = t->song;
+    const TrackerLayout *l = &t->layout;
+    int a = l->advance, rh = l->row;
     bool playing = t->audio && !t->preview;
     int pos = playing ? t->playhead.position : t->pos;
     int row = playing ? t->playhead.row : t->row;
     unsigned channel = t->order_focus ? t->order_field / 2 : t->field / 6;
-    int w = width(t);
-    const int left = 26;
-    int shown = limit((w - left) / 62, 1, AHX_CHANNELS);
+    int left = 3*a+8;
+    int shown = limit((l->width-left)/(8*a+8), 1, AHX_CHANNELS);
     int first_ch = first_visible(channel, shown, AHX_CHANNELS);
-    int lane = (w - left) / shown;
-    char line[80], note[4];
+    int lane = (l->width-left)/shown;
+    char line[24];
 
-    int order_rows = end - top >= 164 ? 5 : end - top >= 90 ? 3 : 1;
+    int available = (end-top)/rh;
+    bool single_pane = available < 5;
+    int order_rows = 0;
+    if (single_pane && t->order_focus) order_rows = available;
+    if (!single_pane) order_rows = limit(available/(t->order_focus ? 3 : 4), 1, 5);
     if (order_rows > s->positions) order_rows = s->positions;
     int order_first = first_visible(pos, order_rows, s->positions);
-    for (int i = 0; i < order_rows && order_first + i < s->positions; ++i) {
-        int p = order_first + i, y = top + i * ROW_HEIGHT;
+    for (int i = 0; i < order_rows; ++i) {
+        int p = order_first + i, y = top + i*rh;
         snprintf(line, sizeof(line), "%03d", p);
-        field(t, 2, y, left-3, line, p == pos);
+        field(t, 2, y, left-4, line, p == pos);
         for (int c = 0; c < shown; ++c) {
-            int ch = c + first_ch, x = left + c * lane;
+            int ch = c+first_ch, x = left+c*lane;
             AhxOrder order = s->order[p][ch];
             bool focus = !playing && t->order_focus && p == pos && (unsigned)ch == channel;
+            int track_w = 3*a+4;
             snprintf(line, sizeof(line), "%03u", order.track);
-            field(t, x, y, 22, line, focus && t->order_field % 2 == 0);
+            field(t, x, y, track_w, line, focus && t->order_field % 2 == 0);
             snprintf(line, sizeof(line), "%+03d", (int8_t)order.transpose);
-            field(t, x+23, y, lane-24, line, focus && t->order_field % 2 != 0);
+            field(t, x+track_w, y, lane-track_w, line, focus && t->order_field % 2 != 0);
         }
     }
 
-    int header = top + order_rows * ROW_HEIGHT + 3;
-    box(t, 2, header, w-4, 1, true);
-    for (int c = 0; c < shown; ++c) {
-        int ch = c + first_ch, x = left + c * lane;
-        snprintf(line, sizeof(line), "%c  %03u", 'A'+ch, s->order[pos][ch].track);
-        field(t, x, header+3, lane-1, line, false);
-        if (playing) {
-            int bar = limit((int)t->playhead.levels[ch], 0, 64) * (lane-6) / 64;
-            box(t, x+2, header+14, bar, 2, true);
+    if (single_pane && t->order_focus) return;
+    int header = top + order_rows*rh;
+    int grid = header;
+    if (available - order_rows >= 3) {
+        box(t, 2, header, l->width-4, 1, true);
+        for (int c = 0; c < shown; ++c) {
+            int ch = c+first_ch, x = left+c*lane;
+            snprintf(line, sizeof(line), "%c %03u", 'A'+ch, s->order[pos][ch].track);
+            field(t, x, header+1, lane-1, line, false);
+            if (playing) {
+                int bar = limit((int)t->playhead.levels[ch], 0, 64) * (lane-6) / 64;
+                box(t, x+2, header+rh+1, bar, 2, true);
+            }
         }
+        grid = header+rh+4;
+        box(t, 2, grid-1, l->width-4, 1, true);
     }
-    int grid = header + 19;
-    box(t, 2, grid-1, w-4, 1, true);
-    int rows = (end - grid) / ROW_HEIGHT;
+    int rows = (end-grid)/rh;
     int first = first_visible(row, rows, s->rows);
-    static const uint8_t starts[] = {0, 4, 5, 7, 8, 9};
-    static const uint8_t spans[] = {3, 1, 1, 1, 1, 1};
+    int group_gap = limit((lane-8*a-4)/2, 2, a);
+    int instrument_x = 2+3*a+group_gap, effect_x = instrument_x+2*a+group_gap;
+    const int starts[] = {2, instrument_x, instrument_x+a, effect_x, effect_x+a, effect_x+2*a};
 
     for (int i = 0; i < rows && first+i < s->rows; ++i) {
-        int r = first + i, y = grid + i * ROW_HEIGHT;
+        int r = first+i, y = grid+i*rh;
         snprintf(line, sizeof(line), "%02X", r);
         field(t, 3, y, left-5, line, r == row);
-        if (r % 4 == 0) box(t, 0, y+1, 2, ROW_HEIGHT-2, true);
+        if (r % 4 == 0) box(t, 0, y+1, 2, rh-2, true);
         for (int c = 0; c < shown; ++c) {
-            unsigned ch = c + first_ch;
+            unsigned ch = c+first_ch;
             AhxStep step = s->track[s->order[pos][ch].track][r];
-            int x = left + c * lane;
+            int x = left+c*lane;
+            char note[4];
+            char instrument[2] = {hex[step.instrument>>4], hex[step.instrument&15]};
+            char effect[3] = {hex[step.effect&15], hex[step.parameter>>4], hex[step.parameter&15]};
             note_name(step.note, note);
-            snprintf(line, sizeof(line), "%s %02X %1X%02X",
-                note, step.instrument, step.effect, step.parameter);
-            if (!step.instrument) line[4] = line[5] = '.';
-            if (!step.effect && !step.parameter) line[7] = line[8] = line[9] = '.';
+            if (!step.instrument) memset(instrument, '.', sizeof(instrument));
+            if (!step.effect && !step.parameter) memset(effect, '.', sizeof(effect));
+            span(t, x+starts[0], y, note, 3, true);
+            span(t, x+starts[1], y, instrument, 2, true);
+            span(t, x+starts[3], y, effect, 3, true);
 
             if (r == row && ch == channel && !t->order_focus && !playing) {
-                unsigned field_no = t->field % 6;
-                box(t, x + starts[field_no]*6 + 1, y, spans[field_no]*6+1, ROW_HEIGHT, true);
-                for (unsigned j = 0; j < 10; ++j) {
-                    char glyph[] = {line[j], 0};
-                    bool selected = j >= starts[field_no] && j < starts[field_no] + spans[field_no];
-                    text(t, x+2+j*6, y+2, x + lane, glyph, !selected);
-                }
-            } else {
-                field(t, x, y, lane, line, false);
+                unsigned f = t->field % 6;
+                const char *selected = note;
+                if (f >= 3) selected = effect+f-3;
+                else if (f) selected = instrument+f-1;
+                cursor(t, x+starts[f], y, selected, f ? 1 : 3);
             }
         }
     }
     for (int c = 0; c < shown; ++c)
-        box(t, left + c*lane - 2, header+1, 1, end-header-1, true);
+        box(t, left+c*lane-1, header+1, 1, end-header-1, true);
 }
 
 static unsigned get_property(const AhxInstrument *ins, unsigned index)
@@ -195,51 +202,67 @@ static unsigned get_property(const AhxInstrument *ins, unsigned index)
 
 static void draw_instrument(Tracker *t, int top, int end)
 {
+    const TrackerLayout *l = &t->layout;
+    int w = l->width, a = l->advance, rh = l->row;
     if (!t->song->instruments) {
-        field(t, 3, top, width(t)-6, "Add instruments on the Song page", false);
+        field(t, 3, top, w-6, "Add instruments on the Song page", false);
         return;
     }
     AhxInstrument *ins = &t->song->instrument[t->instrument];
-    int w = width(t), split = w >= 280 ? 120 : (t->macro_focus ? 0 : w);
-    char line[96], value[24], note[4];
-    int rows = (end-top-ROW_HEIGHT-3) / ROW_HEIGHT;
+    char line[AHX_NAME+8], note[4];
+    bool compact = (end-top)/rh < 5;
+    if (!compact) {
+        snprintf(line, sizeof(line), "I%02X %s", t->instrument, ins->name);
+        field(t, 3, top, w-6, line, false);
+        top += rh+2;
+    }
+
+    int parameters = 17*a+5;
+    int split = w >= parameters+20*a+10 ? parameters : (t->macro_focus ? 0 : w);
     if (split) {
-        field(t, 3, top, split-5, "Parameters", !t->macro_focus);
+        int y = top;
+        if (!compact) {
+            field(t, 3, y, split-5, "Parameters", !t->macro_focus);
+            y += rh;
+        }
+        int rows = (end-y)/rh;
         int start = first_visible(t->property, rows, COUNT(properties));
         for (int i = 0; i < rows && start+i < (int)COUNT(properties); ++i) {
             unsigned p = start+i;
-            snprintf(value, sizeof(value), "%3u", get_property(ins, p));
-            snprintf(line, sizeof(line), "%-13s %s", properties[p].name, properties[p].mask ? value : " >");
-            field(t, 3, top+ROW_HEIGHT+3+i*ROW_HEIGHT, split-5, line, !t->macro_focus && p == t->property);
+            bool selected = !t->macro_focus && p == t->property;
+            if (properties[p].mask)
+                right_field(t, 3, y+i*rh, split-5, properties[p].name, get_property(ins, p), selected);
+            else field(t, 3, y+i*rh, split-5, "Name >", selected);
         }
     }
     if (split == w) return;
     if (split) box(t, split, top, 1, end-top, true);
-    int x = split + 3, room = w-x-3;
-    field(t, x, top, room, "Performance", t->macro_focus);
-    int start = first_visible(t->macro_row, rows-1, ins->settings[21]);
-    field(t, x, top+ROW_HEIGHT, room, "STP NOTE W F FX1 FX2", false);
+    int x = split+2, room = w-x-2, y = top;
+    int columns = (room-4)/a;
     static const uint8_t starts[] = {4, 9, 11, 13, 14, 15, 17, 18, 19};
-    for (int i = 0; i < rows-1 && start+i < ins->settings[21]; ++i) {
-        unsigned r = start + i;
+    unsigned col = starts[t->macro_field];
+    int selection_width = t->macro_field ? 1 : 3;
+    int offset = limit((int)col+selection_width-columns, 0, 20);
+    if (!t->macro_focus) offset = 0;
+    if (!compact) {
+        field(t, x, y, room, "Performance", t->macro_focus);
+        field(t, x, y+rh, room, "STP NOTE W F FX1 FX2"+offset, false);
+        y += 2*rh;
+    }
+    int rows = (end-y)/rh;
+    int start = first_visible(t->macro_row, rows, ins->settings[21]);
+    for (int i = 0; i < rows && start+i < ins->settings[21]; ++i) {
+        unsigned r = start+i;
         const uint8_t *m = ins->macro[r];
-        int y = top+ROW_HEIGHT*2+3+i*ROW_HEIGHT;
         note_name(m[1]&63, note);
         snprintf(line, sizeof(line), "%03u %s  %u %c %c%02X %c%02X", r, note,
             ((m[0]<<1)&6) | (m[1]>>7), (m[1]&64) ? '*' : '.',
             effect_digits[(m[0]>>2)&7], m[2], effect_digits[m[0]>>5], m[3]);
-        field(t, x, y, room, line, false);
-        if (t->macro_focus && r == t->macro_row) {
-            unsigned col = starts[t->macro_field], count = t->macro_field ? 1 : 3;
-            int cursor_x = x+2+col*6;
-            box(t, cursor_x-1, y, count*6+1, ROW_HEIGHT, true);
-            memcpy(value, line+col, count);
-            value[count] = 0;
-            text(t, cursor_x, y+2, w-1, value, false);
-        }
+        field(t, x, y+i*rh, room, line+offset, false);
+        if (t->macro_focus && r == t->macro_row)
+            cursor(t, x+2+(col-offset)*a, y+i*rh, line+col, selection_width);
     }
-    if (!ins->settings[21])
-        field(t, x, top+ROW_HEIGHT*2+3, room, "Set Macro steps to add rows", false);
+    if (!ins->settings[21]) field(t, x, y, room, "Set Macro steps", false);
 }
 
 static unsigned song_value(const Tracker *t, unsigned field_no)
@@ -258,100 +281,149 @@ static unsigned song_value(const Tracker *t, unsigned field_no)
     }
 }
 
+static unsigned draw_help(Tracker *t, int top, int end, bool draw)
+{
+    int w = t->layout.width, rh = t->layout.row;
+    unsigned row = 0;
+    for (unsigned i = 0; i < COUNT(help); ++i) {
+        const char *part = help[i];
+        do {
+            size_t chars = fit(t, w-10, part);
+            if (!chars && *part) chars = 1;
+            if (part[chars]) {
+                size_t word = chars;
+                while (word && part[word] != ' ') --word;
+                if (word) chars = word;
+            }
+            if (draw && row >= t->help_top && top+rh <= end) {
+                span(t, 5, top, part, chars, true);
+                top += rh;
+            }
+            ++row;
+            part += chars;
+            while (*part == ' ') ++part;
+        } while (*part);
+    }
+    return row;
+}
+
 static void draw_list(Tracker *t, int top, int end)
 {
-    char line[AHX_NAME+32];
-    int w = width(t), rows = (end-top) / ROW_HEIGHT;
+    char line[AHX_NAME+8];
+    int rh = t->layout.row, w = t->layout.width, rows = (end-top)/rh;
     if (t->page == SONG) {
         int start = first_visible(t->song_field, rows, COUNT(song_fields));
         for (int i = 0; i < rows && start+i < (int)COUNT(song_fields); ++i) {
             unsigned p = start+i;
-            if (p == 0) snprintf(line, sizeof(line), "Title  %.100s", t->song->name);
-            else snprintf(line, sizeof(line), "%-18s  %3u", song_fields[p], song_value(t, p));
-            field(t, 3, top+i*ROW_HEIGHT, w-6, line, p == t->song_field);
+            bool selected = p == t->song_field;
+            if (p) right_field(t, 3, top+i*rh, w-6, song_fields[p], song_value(t, p), selected);
+            else {
+                snprintf(line, sizeof(line), "Title %s", t->song->name);
+                field(t, 3, top+i*rh, w-6, line, selected);
+            }
         }
     } else if (t->page == FILES) {
-        for (unsigned i = 0; i < COUNT(files); ++i)
-            field(t, 3, top+i*ROW_HEIGHT, w-6, files[i], i == t->file_field);
-        if (rows > 5) field(t, 3, top+5*ROW_HEIGHT, w-6, t->path[0] ? t->path : "Unsaved song", false);
-    } else {
-        for (int i = 0; i < rows && t->help_top+i < COUNT(help); ++i)
-            field(t, 3, top+i*ROW_HEIGHT, w-6, help[t->help_top+i], false);
-    }
+        int start = first_visible(t->file_field, rows, COUNT(files));
+        for (int i = 0; i < rows && start+i < (int)COUNT(files); ++i)
+            field(t, 3, top+i*rh, w-6, files[start+i], (unsigned)(start+i) == t->file_field);
+        if (rows > 5) field(t, 3, top+5*rh, w-6, t->path[0] ? t->path : "Unsaved song", false);
+    } else draw_help(t, top, end, true);
 }
 
 static void draw_dialog(Tracker *t)
 {
-    int w = width(t), top = (height(t)-63)/2;
-    box(t, 3, top, w-6, 63, true);
-    box(t, 4, top+1, w-8, 61, false);
-    const char *label = t->discard ? "Discard unsaved edits?" :
+    int w = t->layout.width, rh = t->layout.row, a = t->layout.advance;
+    int box_height = 3*rh+12, top = (t->layout.height-box_height)/2;
+    box(t, 3, top, w-6, box_height, true);
+    box(t, 4, top+1, w-8, box_height-2, false);
+    const char *label = t->discard ? "Discard edits?" :
         t->dialog == OPEN ? "Open AHX file" :
         t->dialog == SAVE_AS ? "Save AHX file as" :
         t->dialog == TITLE ? "Song title" :
-        t->dialog == NAME ? "Instrument name" : "Replace existing file?";
+        t->dialog == NAME ? "Instrument name" : "Replace file?";
     field(t, 7, top+4, w-14, label, true);
-    unsigned capacity = limit((w-25)/6, 1, PATH_CAPACITY);
-    unsigned skip = t->input_cursor >= capacity ? t->input_cursor-capacity+1 : 0;
-    text(t, 10, top+25, w-10, t->input+skip, true);
+    size_t caret = 0;
+    size_t skip = t->gfx_api->text_tail(t->gfx, t->input, t->input_cursor, w-22-a, &caret);
+    text(t, 9, top+rh+5, w-9, t->input+skip, true);
     if (!t->discard && t->dialog != REPLACE)
-        box(t, 10+(t->input_cursor-skip)*6, top+34, 5, 1, true);
-    text(t, 10, top+47, w-10, "Enter confirm   Esc cancel", true);
+        box(t, 9+caret, top+2*rh+3, a, 1, true);
+    text(t, 9, top+2*rh+7, w-9, "Enter / Esc", true);
 }
 
 void draw_tracker(Tracker *t)
 {
-    memset(t->frame, 0, t->stride * t->height);
-    int w = width(t), h = height(t);
-    char line[192];
+    const TrackerLayout *l = &t->layout;
+    int w = l->width, h = l->height, rh = l->row, a = l->advance;
+    char line[AHX_NAME+8];
+    t->gfx_api->set_font(t->gfx, l->font);
+    t->gfx_api->clear(t->gfx, SOLAR_OS_GFX_COLOR_WHITE);
+    if (w < 96 || h < 64) {
+        text(t, 4, 0, w-4, "Display too small for AHX", true);
+        return;
+    }
     bool playing = t->audio && !t->preview;
-    box(t, 0, 0, w, 14, true);
-    text(t, 4, 3, w, "AHX", false);
+    box(t, 0, 0, w, rh, true);
     const char *right = playing ? "PLAY" : t->preview ? "AUDITION" : t->subscription ? "MIDI" : "STOP";
-    text(t, w-4-(int)strlen(right)*6, 3, w, right, false);
-
-    if (w >= 276) {
-        int x = 3;
-        for (unsigned i = 0; i < PAGE_COUNT; ++i) {
-            int tab = strlen(pages[i])*6+12;
-            field(t, x, 17, tab, pages[i], t->page == (Page)i);
-            x += tab;
-        }
+    int status_x = w-4-(int)strlen(right)*a;
+    text(t, status_x, 0, w-3, right, false);
+    bool short_screen = h < 8*rh;
+    if (!short_screen || w >= 23*a) text(t, 4, 0, w, "AHX", false);
+    if (short_screen) {
+        const char *page = pages[t->page];
+        if (t->page == INSTRUMENT) page = t->macro_focus ? "Macro" : "Instr";
+        if (t->page == TRACKS && t->order_focus) page = "Order";
+        snprintf(line, sizeof(line), "%s%s", page, t->changed ? "*" : "");
+        if (w < 23*a) text(t, 4, 0, status_x-2, line, false);
+        else text(t, 5*a, 0, status_x-4, line, false);
     } else {
-        field(t, 3, 17, 64, pages[t->page], true);
-    }
-    box(t, 0, 30, w, 1, true);
-    snprintf(line, sizeof(line), "%s%s", t->song->name[0] ? t->song->name : "Untitled", t->changed ? " *" : "");
-    unsigned reserve = t->page == TRACKS && w >= 240 ? 123 : 4;
-    text(t, 4, 35, w-reserve, line, true);
-    if (t->page == TRACKS && w >= 240) {
-        snprintf(line, sizeof(line), "I%02X  Oct %u  %ux", t->instrument, t->octave,
-            ((t->song->flags >> 5) & 3) + 1);
-        text(t, w-116, 35, w-3, line, true);
-    }
-    if (t->page == INSTRUMENT) {
-        snprintf(line, sizeof(line), "I%02X  %s", t->instrument,
-            t->song->instruments ? t->song->instrument[t->instrument].name : "");
-        text(t, 4, 47, w-4, line, true);
+        snprintf(line, sizeof(line), "%s%s", t->changed ? "* " : "", t->song->name[0] ? t->song->name : "Untitled");
+        text(t, 5*a, 0, status_x-4, line, false);
     }
 
-    int end = h-26;
+    int top = rh+2;
+    if (!short_screen) {
+        int tabs_width = 0;
+        for (unsigned i = 0; i < PAGE_COUNT; ++i) tabs_width += strlen(pages[i])*a+10;
+        if (w >= tabs_width+6) {
+            int x = 3;
+            for (unsigned i = 0; i < PAGE_COUNT; ++i) {
+                int tab = strlen(pages[i])*a+10;
+                field(t, x, top, tab, pages[i], t->page == (Page)i);
+                x += tab;
+            }
+        } else {
+            field(t, 3, top, strlen(pages[t->page])*a+9, pages[t->page], true);
+        }
+        top += rh+2;
+        box(t, 0, top-2, w, 1, true);
+    }
+    int end = h-rh-1;
     if (t->dialog == NONE && !t->discard) {
-        if (t->page == TRACKS) draw_tracks(t, 47, end);
-        else if (t->page == INSTRUMENT) draw_instrument(t, 60, end);
-        else draw_list(t, 47, end);
+        if (t->page == TRACKS) draw_tracks(t, top, end);
+        else if (t->page == INSTRUMENT) draw_instrument(t, top, end);
+        else draw_list(t, top, end);
     } else {
         draw_dialog(t);
     }
+
     box(t, 0, end, w, 1, true);
     const char *details = t->message;
     if (!*details) {
         if (playing) {
-            snprintf(line, sizeof(line), "Pos %03u/%03u  Row %02X",
+            if (short_screen) snprintf(line, sizeof(line), "Pos %03u/%02X", t->playhead.position, t->playhead.row);
+            else snprintf(line, sizeof(line), "Pos %03u/%03u Row %02X",
                 t->playhead.position, t->song->positions-1, t->playhead.row);
             details = line;
         } else if (t->page == TRACKS) {
-            details = t->order_focus ? "+/- Track or transpose" : "Notes  Z S X D C V G B H N J M";
+            if (short_screen) {
+                unsigned ch = t->order_focus ? t->order_field/2 : t->field/6;
+                snprintf(line, sizeof(line), "%c%03u I%02X Oct%u", 'A'+ch,
+                    t->song->order[t->pos][ch].track, t->instrument, t->octave);
+            } else {
+                const char *pane = t->order_focus ? "Rows" : "Order";
+                snprintf(line, sizeof(line), "I%02X Oct %u  Enter %s  Space Play", t->instrument, t->octave, pane);
+            }
+            details = line;
         } else if (t->page == INSTRUMENT) {
             const AhxInstrument *ins = &t->song->instrument[t->instrument];
             if (t->macro_focus && ins->settings[21]) {
@@ -359,16 +431,10 @@ void draw_tracker(Tracker *t)
                 unsigned wave = ((m[0]<<1)&6) | (m[1]>>7);
                 if (wave < COUNT(waves)) details = waves[wave];
                 else details = "Reserved waveform";
-            } else details = "MIDI or piano keys audition";
-        }
+            } else details = "Enter Performance  [/] Instrument";
+        } else details = "Tab Page  Space Play/Stop";
     }
-    text(t, 4, end+4, w-4, details, true);
-    const char *hint = "Tab Page  Space Play/Stop";
-    if (t->page == TRACKS)
-        hint = t->order_focus ? "Enter Rows  Tab Page  Space Play" : "Enter Order  Tab Page  Space Play";
-    if (t->page == INSTRUMENT)
-        hint = t->macro_focus ? "Enter Parameters  [/] Instrument" : "Enter Performance  [/] Instrument";
-    text(t, 4, end+15, w-4, hint, true);
+    text(t, 4, end+1, w-4, details, true);
 }
 
 void reset_editor(Tracker *t)
@@ -726,8 +792,11 @@ void handle_key(Tracker *t, unsigned key, bool repeat)
         t->page = key == '?' ? HELP : (t->page + (key == SOLAR_OS_KEY_PAGE_UP ? PAGE_COUNT-1 : 1)) % PAGE_COUNT;
         status(t, "");
     } else if (t->page == HELP) {
-        if (key == SOLAR_OS_KEY_UP) t->help_top = limit((int)t->help_top-1, 0, COUNT(help)-1);
-        if (key == SOLAR_OS_KEY_DOWN) t->help_top = limit(t->help_top+1, 0, COUNT(help)-1);
+        if (key == SOLAR_OS_KEY_UP && t->help_top) --t->help_top;
+        if (key == SOLAR_OS_KEY_DOWN) {
+            unsigned rows = draw_help(t, 0, 0, false);
+            if (t->help_top+1 < rows) ++t->help_top;
+        }
     } else if (!t->audio || t->preview) {
         if ((t->page == TRACKS || t->page == INSTRUMENT) && (key == '[' || key == ']')) {
             if (t->song->instruments)

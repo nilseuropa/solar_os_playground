@@ -164,34 +164,13 @@ static void read_midi(Tracker *t)
     }
 }
 
-static int open_video(Tracker *t, const solar_os_native_host_api_v1_t *host)
+static bool start_graphics(Tracker *t, const solar_os_native_application_api_v1_t *application)
 {
-    const solar_os_native_foreground_api_v1_t *os = t->os;
-    int code = SOLAR_OS_NATIVE_ERROR_NOT_SUPPORTED;
-    if (os->video_open_mono1) code = os->video_open_mono1(t->width, t->height, 12);
-    if (code != SOLAR_OS_NATIVE_ERROR_NOT_SUPPORTED) return code;
-
-    // Some displays only expose the normal drawing surface. Send the same
-    // packed frame through GFX so the driver handles its native format.
-    const solar_os_native_application_api_v1_t *application = host->get_service(
-        SOLAR_OS_NATIVE_APPLICATION_SERVICE, 1, offsetof(solar_os_native_application_api_v1_t, set_streaming_graphics_active));
-    t->gfx_api = host->get_service(SOLAR_OS_NATIVE_GFX_SERVICE, 1,
-        offsetof(solar_os_native_gfx_api_v1_t, text_advance));
-    if (application && t->gfx_api) {
-        t->gfx = application->gfx();
-        if (t->gfx) return application->set_graphics_active(true);
-    }
-    return code;
-}
-
-static int present(Tracker *t)
-{
-    if (!t->gfx) return t->os->present(t->frame, t->stride * t->height);
-    t->gfx_api->clear(t->gfx, SOLAR_OS_GFX_COLOR_WHITE);
-    t->gfx_api->set_color(t->gfx, SOLAR_OS_GFX_COLOR_BLACK);
-    t->gfx_api->bitmap(t->gfx, 0, 0, t->width, t->height, t->frame);
-    t->gfx_api->present(t->gfx);
-    return 0;
+    t->gfx = application->gfx();
+    if (!t->gfx || application->set_graphics_active(true)) return false;
+    t->layout.width = 0;
+    update_layout(t);
+    return true;
 }
 
 static int report_exit(const solar_os_native_host_api_v1_t *host, const char *reason, int code)
@@ -213,31 +192,29 @@ int main(int argc, char **argv)
     else if (argc == 3 && !strcmp(argv[1], "--file")) path = argv[2];
     else if (argc > 1) return report_exit(host, "use ahx [--file path.ahx]", 2);
 
-    uint16_t width = 0, height = 0;
-    int code = os->video_dimensions(&width, &height);
-    if (code || width < 128 || height < 120)
-        return report_exit(host, "requires a display of at least 128 x 120",
-            code ? code : SOLAR_OS_NATIVE_ERROR_NOT_SUPPORTED);
+    const solar_os_native_application_api_v1_t *application = host->get_service(
+        SOLAR_OS_NATIVE_APPLICATION_SERVICE, 1, offsetof(solar_os_native_application_api_v1_t, set_streaming_graphics_active));
+    const solar_os_native_gfx_api_v1_t *gfx = host->get_service(SOLAR_OS_NATIVE_GFX_SERVICE, 1,
+        offsetof(solar_os_native_gfx_api_v1_t, present_regions));
+    if (!application || !gfx) return report_exit(host, "graphics API unavailable", SOLAR_OS_NATIVE_ERROR_NOT_SUPPORTED);
+
     Tracker *t = calloc(1, sizeof(*t));
     if (!t) return report_exit(host, "cannot allocate editor", SOLAR_OS_NATIVE_ERROR_NO_MEMORY);
     t->os = os;
+    t->gfx_api = gfx;
     t->last_midi_poll = (uint32_t)os->time_us() - 1000000U;
     t->midi = host->get_service(SOLAR_OS_NATIVE_MIDI_SERVICE, 1,
         offsetof(solar_os_native_midi_api_v1_t, cc_add));
     t->song = ahx_new_song();
-    t->width = width > 960 ? 960 : width;
-    t->height = height > 640 ? 640 : height;
-    t->stride = (t->width + 7) / 8;
-    t->scale = t->width >= 600 && t->height >= 360 ? 2 : 1;
-    t->frame = malloc(t->stride * t->height);
     const char *failure = "cannot allocate editor";
-    if (!t->song || !t->frame) {
-        code = SOLAR_OS_NATIVE_ERROR_NO_MEMORY;
+    int code = SOLAR_OS_NATIVE_ERROR_NO_MEMORY;
+    if (!t->song) goto done;
+    failure = "cannot start display";
+    if (!start_graphics(t, application)) {
+        code = SOLAR_OS_NATIVE_ERROR_NOT_SUPPORTED;
         goto done;
     }
-    failure = "cannot start display";
-    code = open_video(t, host);
-    if (!code) code = os->enable_suspend();
+    code = os->enable_suspend();
     if (code) goto done;
     failure = "foreground session failed";
     reset_editor(t);
@@ -250,6 +227,10 @@ int main(int argc, char **argv)
             close_midi(t);
             code = os->suspend();
             if (code || os->stop_requested()) break;
+            if (!start_graphics(t, application)) {
+                code = SOLAR_OS_NATIVE_ERROR_NOT_SUPPORTED;
+                break;
+            }
             t->last_midi_poll = (uint32_t)os->time_us() - 1000000U;
             status(t, "");
         }
@@ -265,13 +246,14 @@ int main(int argc, char **argv)
         read_midi(t);
         uint32_t now = (uint32_t)os->time_us();
         uint32_t interval = t->audio ? 120000U : 40000U;
-        if ((!t->last_draw || now - t->last_draw >= interval) &&
-            (t->redraw || (t->audio && !t->preview))) {
-            report_playhead(t);
-            draw_tracker(t);
-            code = present(t);
-            if (code) break;
-            t->redraw = false;
+        if (!t->last_draw || now - t->last_draw >= interval) {
+            if (update_layout(t)) t->redraw = true;
+            if (t->redraw || (t->audio && !t->preview)) {
+                report_playhead(t);
+                draw_tracker(t);
+                gfx->present(t->gfx);
+                t->redraw = false;
+            }
             t->last_draw = now;
         }
         if (t->audio && !t->audio_worker) write_pcm(t);
@@ -281,7 +263,6 @@ int main(int argc, char **argv)
 done:
     close_midi(t);
     stop_audio(t);
-    free(t->frame);
     free(t->song);
     free(t);
     os->set_exit_code(code);
