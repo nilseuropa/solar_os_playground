@@ -1,0 +1,2 @@
+sources = ["main.c", "editor.c", "song.c", "replay/hvl_replay.c", "replay/hvl_tables.c"]
+output = "build/ahx.elf"

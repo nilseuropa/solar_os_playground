@@ -1,0 +1,13 @@
+{
+  "id": "ahx",
+  "name": "AHX",
+  "version": "1.0.0",
+  "runtime": "c",
+  "entry": "build/ahx.elf",
+  "category": "music",
+  "description": "Compose, edit, and play four-channel AHX chip music in a monochrome tracker.",
+  "author": "SolarOS",
+  "min_solaros": "4.19.4",
+  "tags": ["tracker", "ahx", "chiptune"],
+  "requires": ["psram", "gfx", "audio"]
+}

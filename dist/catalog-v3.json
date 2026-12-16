@@ -679,6 +679,30 @@
       "version": "1.0.2"
     },
     {
+      "archive": "packages/ahx/1.0.0/ahx-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "music",
+      "description": "Compose, edit, and play four-channel AHX chip music in a monochrome tracker.",
+      "entry": "build/ahx.elf",
+      "id": "ahx",
+      "min_solaros": "4.19.4",
+      "name": "AHX",
+      "requires": [
+        "audio",
+        "gfx",
+        "psram"
+      ],
+      "runtime": "c",
+      "sha256": "58f0472faf3721ad6e30878b5d7acc9ed61ac9a63883c2a1bb295d24d8f8eda4",
+      "size": 40977,
+      "tags": [
+        "ahx",
+        "chiptune",
+        "tracker"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "archive": "packages/chromatic-tuner/1.0.0/chromatic-tuner-1.0.0.sopkg",
       "author": "SolarOS",
       "category": "music",
