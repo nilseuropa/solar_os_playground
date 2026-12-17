@@ -1,13 +1,21 @@
 {
   "id": "cyberspace",
   "name": "Cyberspace",
-  "version": "1.1.0",
-  "runtime": "python",
-  "entry": "main.py",
+  "version": "1.2.1",
+  "runtime": "c",
+  "entry": "build/cyberspace.elf",
   "category": "social",
   "description": "Human-operated TUI client for Cyberspace social, journal, mail, and chat workflows.",
   "author": "SolarOS",
-  "min_solaros": "4.8.9",
-  "tags": ["chat", "cyberspace", "social", "tui"],
-  "requires": ["wifi"]
+  "min_solaros": "4.19.6",
+  "tags": [
+    "chat",
+    "cyberspace",
+    "social",
+    "tui"
+  ],
+  "requires": [
+    "psram",
+    "wifi"
+  ]
 }
