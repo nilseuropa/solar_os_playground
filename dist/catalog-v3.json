@@ -275,7 +275,31 @@
       "version": "1.0.0"
     },
     {
-      "archive": "packages/driftwing-livescript/1.0.2/driftwing-livescript-1.0.2.sopkg",
+      "archive": "packages/bl3d/1.0.0/bl3d-1.0.0.sopkg",
+      "author": "SolarOS",
+      "category": "games",
+      "description": "Rotate falling polycubes in three dimensions and fill entire layers to clear the well.",
+      "entry": "bl3d.sc",
+      "id": "bl3d",
+      "min_solaros": "4.19.3",
+      "name": "BL3D",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "b5606f8dff64f0e01ec90ef67cb1de5f33c150b08bde3244e5996a21a1e2ff95",
+      "size": 9307,
+      "tags": [
+        "3d",
+        "arcade",
+        "livescript",
+        "puzzle"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/driftwing-livescript/1.0.3/driftwing-livescript-1.0.3.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "Fly a courier plane through gates over an endless voxel landscape of four island regions.",
@@ -288,15 +312,15 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "a3da5143be3adde0fbca9ea6af9bf5624617b8438f17e1818bfaf6f440ce929e",
-      "size": 1396015,
+      "sha256": "fef83c251112615d6c58d749636bd6d585d1cc54f34928b7c31f8729a752cd51",
+      "size": 1280321,
       "tags": [
         "3d",
         "flying",
         "livescript",
         "voxel"
       ],
-      "version": "1.0.2"
+      "version": "1.0.3"
     },
     {
       "archive": "packages/gameboy-library/1.0.4/gameboy-library-1.0.4.sopkg",
@@ -564,7 +588,7 @@
       "archive": "packages/sudoku/1.0.0/sudoku-1.0.0.sopkg",
       "author": "Stephen Harrington",
       "category": "games",
-      "description": "Touch Sudoku for e-paper. Portrait or landscape, hints that never show the digit, autosave.",
+      "description": "Sudoku for e-paper. Touch or keyboard, portrait or landscape, hints that never show the digit, autosave.",
       "entry": "sudoku.lua",
       "id": "sudoku",
       "min_solaros": "4.19.1",
@@ -574,10 +598,11 @@
         "gfx"
       ],
       "runtime": "lua",
-      "sha256": "e389c65a304eb1e53d5daeeee207b6735238b9f53979f80f6db34fef349d08d5",
-      "size": 13426,
+      "sha256": "9b394e71380bf56659d6277f7a7acbd01401854b83713d0cc4bc5537580a0bc4",
+      "size": 15624,
       "tags": [
         "e-paper",
+        "keyboard",
         "puzzle",
         "sudoku",
         "touch"

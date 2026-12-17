@@ -5,9 +5,9 @@
   "runtime": "lua",
   "entry": "sudoku.lua",
   "category": "games",
-  "description": "Touch Sudoku for e-paper. Portrait or landscape, hints that never show the digit, autosave.",
+  "description": "Sudoku for e-paper. Touch or keyboard, portrait or landscape, hints that never show the digit, autosave.",
   "author": "Stephen Harrington",
   "min_solaros": "4.19.1",
-  "tags": ["sudoku", "puzzle", "touch", "e-paper"],
+  "tags": ["sudoku", "puzzle", "touch", "keyboard", "e-paper"],
   "requires": ["display", "gfx"]
 }

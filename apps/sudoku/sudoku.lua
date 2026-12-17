@@ -2,7 +2,9 @@
 -- Run:  playground run sudoku   (or: sudoku)
 -- v1.0.0: tested on a reTerminal Sticky (e-paper, touch) on SolarOS 4.19.1. Re-lays out when the screen
 -- rotates (menu and mid-game); swipe in from the left edge to quit (progress is autosaved, so RESUME
--- picks the game up again).
+-- picks the game up again). The layout fits the canvas on both axes and is centred, and touch uses the
+-- same transform as drawing. Keyboard play works too (arrows, 1-9, 0/Backspace, H, U, N, Q). With neither
+-- a touch screen nor a keyboard it says so and exits.
 --
 -- Input: tap a number on the pad to pick it (it lights up on the board, and every cell holding it
 -- turns dark), then tap any empty cell to put it there. Tap a cell holding that number to clear it.
@@ -15,12 +17,14 @@
 local solaros = require("solaros")
 local rawgfx, input, storage = solaros.gfx, solaros.input, solaros.storage
 
--- Layout is designed in "units": 240 units on the short side. K converts units to pixels.
-local K = 1
+-- Layout is designed in "units": 400x240 in landscape, 240x400 in portrait (see build_layout).
+-- K converts units to pixels and is chosen so the whole design fits the canvas on BOTH axes;
+-- OX/OY centre it. Drawing (below) and touch (to_units) use this one transform.
+local K, OX, OY = 1, 0, 0
 local gfx = setmetatable({
-  fill_rect = function(x, y, w, h) rawgfx.fill_rect(x * K // 1, y * K // 1, math.max(1, w * K // 1), math.max(1, h * K // 1)) end,
-  rect = function(x, y, w, h) rawgfx.rect(x * K // 1, y * K // 1, math.max(1, w * K // 1), math.max(1, h * K // 1)) end,
-  text = function(x, y, t) rawgfx.text(x * K // 1, y * K // 1, t) end,
+  fill_rect = function(x, y, w, h) rawgfx.fill_rect(OX + x * K // 1, OY + y * K // 1, math.max(1, w * K // 1), math.max(1, h * K // 1)) end,
+  rect = function(x, y, w, h) rawgfx.rect(OX + x * K // 1, OY + y * K // 1, math.max(1, w * K // 1), math.max(1, h * K // 1)) end,
+  text = function(x, y, t) rawgfx.text(OX + x * K // 1, OY + y * K // 1, t) end,
 }, { __index = rawgfx })
 
 local PUZZLES = {
@@ -102,6 +106,7 @@ local DIFFS = { "easy", "medium", "hard" }
 ------------------------------------------------------------------ layout
 local CELL = 24
 local P = false                          -- portrait?
+local KB = false                         -- a keyboard was ready at start-up: show the key hints on the menu
 local UW, UH = 400, 240                  -- canvas size in units
 local GX, GY = 12, 12
 local PADX, PADY, PADB, PADG = 250, 12, 40, 6
@@ -375,8 +380,10 @@ local last_action = ""
 local function setup_canvas()
   W, H = rawgfx.size()
   P = H > W
-  K = math.min(W, H) / 240
-  build_layout()
+  build_layout()                          -- sets UW, UH for this orientation
+  K = math.min(W / UW, H / UH)            -- fit both axes
+  OX = math.floor((W - UW * K) / 2)       -- centre what is left over
+  OY = math.floor((H - UH * K) / 2)
 end
 
 local SEG = {
@@ -549,6 +556,7 @@ local function draw_menu(can_resume)
   local qb = P and btn(20, 66 + 4 * 52, bw, 40, "quit") or btn(210, 170, bw, 40, "quit")
   menu_btns[#menu_btns + 1] = qb
   draw_button(qb, "QUIT")
+  if KB then gfx.text(20, P and 372 or 232, "1-3 play, R resume, Q quit") end
   gfx.present()
 end
 
@@ -557,6 +565,41 @@ local function hit(b, x, y) return b and x >= b.x and x < b.x + b.w and y >= b.y
 ------------------------------------------------------------------ input
 -- No idle timeout: quit from the app when you are done. The loop only wakes every 200 ms.
 local TS = 1   -- touch scale: 2 if raw touch coordinates turn out to be double the canvas
+
+-- Touch pixels to layout units: the exact inverse of how gfx draws (same K, same offset).
+local function to_units(px, py)
+  return (px / TS - OX) / K, (py / TS - OY) / K
+end
+
+-- True if a ready input source of this class ("touch", "keyboard") is registered. If the list cannot be
+-- read at all, return `default` rather than lock a working device out.
+local function has_source(class, default)
+  if type(input.sources) ~= "function" then return default end
+  local ok, list = pcall(input.sources)
+  if not ok or type(list) ~= "table" then return default end
+  for _, s in ipairs(list) do
+    if type(s) == "table" and s.ready and s.source_class_name == class then return true end
+  end
+  return false
+end
+
+-- Shown when there is neither a touch screen nor a keyboard: say so, then leave after a few seconds.
+local function no_input_screen()
+  setup_canvas()
+  gfx.clear(gfx.WHITE)
+  gfx.color(gfx.BLACK)
+  gfx.font(gfx.FONT_BOLD)
+  gfx.text(20, 30, "SUDOKU")
+  gfx.text(20, 60, "No touchscreen or keyboard")
+  gfx.text(20, 80, "found. Sudoku needs one.")
+  gfx.text(20, 110, "Exiting in a moment.")
+  gfx.present()
+  local waited = 0
+  while not solaros.should_exit() and waited < 15000 do
+    input.read(250)
+    waited = waited + 250
+  end
+end
 
 -- Quit swipe: in from the left edge. Gesture field names confirmed on the device (weather.lua v3).
 local want_quit = false
@@ -567,24 +610,40 @@ local function is_quit(ev)
   return gname:find("edge", 1, true) ~= nil and dir == "east"
 end
 
--- Waits for a tap and returns its canvas coordinates; returns nil to quit (swipe, or the system asked
--- us to exit). If the canvas size changes while waiting (the screen rotated), on_resize() is called
+-- Waits for a tap or a key. Returns the tap's layout coordinates (x, y), or "key" and the key code, or
+-- nil to quit (swipe, or the system asked us to exit). Keys: rawgfx.getch returns a plain number
+-- (letters ASCII, Backspace 8, arrows 128 up, 129 down, 130 left, 131 right; checked on the Sticky in
+-- Crossword). If the canvas size changes while waiting (the screen rotated), on_resize() is called
 -- so the caller can rebuild the layout and redraw its screen, then waiting carries on.
+local has_getch = type(rawgfx.getch) == "function"
 local function wait_tap(on_resize)
   while not solaros.should_exit() and not want_quit do
-    local ev = input.read(200)
+    local code, t0 = nil, clock_ms()
+    if has_getch then
+      local ok, v = pcall(rawgfx.getch, 100)
+      if not ok then has_getch = false
+      elseif type(v) == "number" and v > 0 then code = v end
+    end
+    local ev
+    if not code then
+      -- getch normally waits out its 100 ms. If it came back at once there is no keyboard to wait on,
+      -- so wait here instead of spinning.
+      local slow = has_getch and (clock_ms() - t0) >= 80
+      ev = input.read((has_getch and slow) and 0 or (has_getch and 100 or 200))
+    end
     local cw, ch = rawgfx.size()
     if cw ~= W or ch ~= H then
       TS = 1
       if on_resize then on_resize() end
       W, H = cw, ch          -- make sure we do not loop even without a callback
     end
+    if code then return "key", code end
     if is_quit(ev) then want_quit = true; return nil end
     if ev and ev.type == "pointer" and ev.mode == input.MODE_ABSOLUTE then
       last_action = ev.action_name or "?"
       if ev.x > W or ev.y > H then TS = 2 end
       if PRESS[string.lower(tostring(last_action))] then
-        return ev.x / (K * TS), ev.y / (K * TS)
+        return to_units(ev.x, ev.y)
       end
     end
   end
@@ -592,6 +651,113 @@ end
 
 local function clear_hint(g, set)
   if g.hint then add_box(set, g.hint.cell); g.hint = nil end
+end
+
+-- The actions below are shared by taps and keys.
+
+-- Put digit d in cell i (or clear it if it is already there).
+local function put_digit(g, i, d, set, redraw_pad)
+  if g.givens[i] ~= 0 then
+    g.msg = "fixed cell"
+    return
+  end
+  local ov = g.cur[i]
+  clear_hint(g, set)
+  if place(g, i, (ov == d) and 0 or d) then
+    save_game(g)
+    set[i] = true; add_peers(set, i)
+    add_digit(set, g.cur, d); add_digit(set, g.cur, ov)
+    redraw_pad[d] = true
+    if ov ~= 0 then redraw_pad[ov] = true end
+    if count_digit(g.cur, d) >= 9 then      -- all nine down: put the number away
+      if g.digit == d then g.digit = nil end
+      add_digit(set, g.cur, d)
+      redraw_pad[d] = true
+    end
+  end
+end
+
+local function do_undo(g, set, redraw_pad)
+  clear_hint(g, set)
+  local ci = g.undo[#g.undo] and g.undo[#g.undo][1]
+  local ov = ci and g.cur[ci]
+  local i = undo(g)
+  if i then
+    if not g.digit then g.sel = i end
+    save_game(g)
+    set[i] = true; add_peers(set, i)
+    add_digit(set, g.cur, ov); add_digit(set, g.cur, g.cur[i])
+    for d = 1, 9 do redraw_pad[d] = true end
+  end
+end
+
+local function do_erase(g, set, redraw_pad)
+  clear_hint(g, set)
+  if g.sel then
+    local ov = g.cur[g.sel]
+    if place(g, g.sel, 0) then
+      save_game(g)
+      set[g.sel] = true; add_peers(set, g.sel); add_digit(set, g.cur, ov)
+      if ov ~= 0 then redraw_pad[ov] = true end
+    end
+  else
+    g.msg = g.digit and "tap a cell with it" or "pick a cell first"
+  end
+end
+
+local function do_hint(g, set)
+  if g.hint and g.hint.stage == 1 then
+    g.hint.stage = 2
+    add_box(set, g.hint.cell)
+  else
+    clear_hint(g, set)
+    local i, kind = find_hint(g)
+    if i then
+      g.hint = { cell = i, stage = 1, kind = kind }
+      add_box(set, i)
+      g.msg = kind == "wrong" and "check this box" or "look in this box"
+    else
+      g.msg = "no simple move"
+    end
+  end
+  if g.hint and g.hint.stage == 2 then
+    g.msg = g.hint.kind == "wrong" and "this one is wrong" or "this cell"
+  end
+end
+
+-- Keyboard play. Arrows move the selected cell (g.sel), 1 to 9 put that digit in it, 0 or Backspace
+-- or Delete clear it, H hint, U undo, N new game (menu), Q quit. Returns "menu" or "quit" to leave.
+local KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT = 128, 129, 130, 131
+local function handle_key(g, code, set, redraw_pad)
+  local dr, dc = 0, 0
+  if code == KEY_UP then dr = -1 elseif code == KEY_DOWN then dr = 1
+  elseif code == KEY_LEFT then dc = -1 elseif code == KEY_RIGHT then dc = 1 end
+  if dr ~= 0 or dc ~= 0 then
+    clear_hint(g, set)
+    if g.digit then                          -- leave "number picked" mode, the keys work on the cursor
+      local d = g.digit
+      g.digit = nil
+      add_digit(set, g.cur, d); redraw_pad[d] = true
+    end
+    local old, new = g.sel, nil
+    if not old then
+      new = 41                               -- first arrow: start in the middle
+    else
+      local r, c = row_of(old) + dr, col_of(old) + dc
+      new = (r >= 0 and r <= 8 and c >= 0 and c <= 8) and (r * 9 + c + 1) or old
+    end
+    g.sel = new
+    if old then set[old] = true; add_digit(set, g.cur, g.cur[old]) end
+    set[new] = true; add_digit(set, g.cur, g.cur[new])
+  elseif code >= 49 and code <= 57 then
+    if g.sel then put_digit(g, g.sel, code - 48, set, redraw_pad)
+    else g.msg = "pick a cell first" end
+  elseif code == 48 or code == 8 or code == 127 then do_erase(g, set, redraw_pad)
+  elseif code == 104 or code == 72 then do_hint(g, set)
+  elseif code == 117 or code == 85 then do_undo(g, set, redraw_pad)
+  elseif code == 110 or code == 78 then return "menu"
+  elseif code == 113 or code == 81 then return "quit"
+  end
 end
 
 local function run_game(g)
@@ -603,28 +769,14 @@ local function run_game(g)
     if not x then return "quit" end
     local set, redraw_pad = {}, {}
     g.msg = nil
-    if x >= GX and x < GX + 9 * CELL and y >= GY and y < GY + 9 * CELL then
+    if x == "key" then
+      local leave = handle_key(g, y, set, redraw_pad)
+      if leave then return leave end
+    elseif x >= GX and x < GX + 9 * CELL and y >= GY and y < GY + 9 * CELL then
       local i = ((y - GY) // CELL) * 9 + ((x - GX) // CELL) + 1
       if g.digit then
         -- digit mode: drop the picked number here, or clear it if it is already here
-        if g.givens[i] ~= 0 then
-          g.msg = "fixed cell"
-        else
-          local d, ov = g.digit, g.cur[i]
-          clear_hint(g, set)
-          if place(g, i, (ov == d) and 0 or d) then
-            save_game(g)
-            set[i] = true; add_peers(set, i)
-            add_digit(set, g.cur, d); add_digit(set, g.cur, ov)
-            redraw_pad[d] = true
-            if ov ~= 0 then redraw_pad[ov] = true end
-            if count_digit(g.cur, d) >= 9 then      -- all nine down: put the number away
-              g.digit = nil
-              add_digit(set, g.cur, d)
-              redraw_pad[d] = true
-            end
-          end
-        end
+        put_digit(g, i, g.digit, set, redraw_pad)
       else
         local old = g.sel
         clear_hint(g, set)
@@ -647,48 +799,9 @@ local function run_game(g)
       end
       for _, b in ipairs(ctl_btns) do
         if hit(b, x, y) then
-          if b.id == "undo" then
-            clear_hint(g, set)
-            local ci = g.undo[#g.undo] and g.undo[#g.undo][1]
-            local ov = ci and g.cur[ci]
-            local i = undo(g)
-            if i then
-              if not g.digit then g.sel = i end
-              save_game(g)
-              set[i] = true; add_peers(set, i)
-              add_digit(set, g.cur, ov); add_digit(set, g.cur, g.cur[i])
-              for d = 1, 9 do redraw_pad[d] = true end
-            end
-          elseif b.id == "erase" then
-            clear_hint(g, set)
-            if g.sel then
-              local ov = g.cur[g.sel]
-              if place(g, g.sel, 0) then
-                save_game(g)
-                set[g.sel] = true; add_peers(set, g.sel); add_digit(set, g.cur, ov)
-                if ov ~= 0 then redraw_pad[ov] = true end
-              end
-            else
-              g.msg = g.digit and "tap a cell with it" or "pick a cell first"
-            end
-          elseif b.id == "hint" then
-            if g.hint and g.hint.stage == 1 then
-              g.hint.stage = 2
-              add_box(set, g.hint.cell)
-            else
-              clear_hint(g, set)
-              local i, kind = find_hint(g)
-              if i then
-                g.hint = { cell = i, stage = 1, kind = kind }
-                add_box(set, i)
-                g.msg = kind == "wrong" and "check this box" or "look in this box"
-              else
-                g.msg = "no simple move"
-              end
-            end
-            if g.hint and g.hint.stage == 2 then
-              g.msg = g.hint.kind == "wrong" and "this one is wrong" or "this cell"
-            end
+          if b.id == "undo" then do_undo(g, set, redraw_pad)
+          elseif b.id == "erase" then do_erase(g, set, redraw_pad)
+          elseif b.id == "hint" then do_hint(g, set)
           elseif b.id == "new" then
             return "menu"
           elseif b.id == "quit" then
@@ -713,6 +826,9 @@ end
 
 ------------------------------------------------------------------ main
 local function main()
+  local touch = has_source("touch", true)      -- cannot tell: assume yes
+  KB = has_source("keyboard", false)
+  if not touch and not KB then return no_input_screen() end
   setup_canvas()
   local resume = load_game()
   local function menu_resize() setup_canvas(); draw_menu(resume ~= nil) end
@@ -724,9 +840,15 @@ local function main()
     while not choice and not solaros.should_exit() do
       local x, y = wait_tap(menu_resize)
       if not x then break end
-      if hit(resume_btn, x, y) then choice = "resume" end
-      for _, b in ipairs(menu_btns) do
-        if hit(b, x, y) then choice = b.id end
+      if x == "key" then
+        if y == 49 then choice = "easy" elseif y == 50 then choice = "medium" elseif y == 51 then choice = "hard"
+        elseif (y == 114 or y == 82) and resume then choice = "resume"
+        elseif y == 113 or y == 81 then choice = "quit" end
+      else
+        if hit(resume_btn, x, y) then choice = "resume" end
+        for _, b in ipairs(menu_btns) do
+          if hit(b, x, y) then choice = b.id end
+        end
       end
     end
     if not choice or choice == "quit" then break end

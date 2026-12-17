@@ -309,7 +309,7 @@
       "archive": "packages/sudoku/1.0.0/sudoku-1.0.0.sopkg",
       "author": "Stephen Harrington",
       "category": "games",
-      "description": "Touch Sudoku for e-paper. Portrait or landscape, hints that never show the digit, autosave.",
+      "description": "Sudoku for e-paper. Touch or keyboard, portrait or landscape, hints that never show the digit, autosave.",
       "entry": "sudoku.lua",
       "id": "sudoku",
       "min_solaros": "4.19.1",
@@ -319,10 +319,11 @@
         "gfx"
       ],
       "runtime": "lua",
-      "sha256": "e389c65a304eb1e53d5daeeee207b6735238b9f53979f80f6db34fef349d08d5",
-      "size": 13426,
+      "sha256": "9b394e71380bf56659d6277f7a7acbd01401854b83713d0cc4bc5537580a0bc4",
+      "size": 15624,
       "tags": [
         "e-paper",
+        "keyboard",
         "puzzle",
         "sudoku",
         "touch"
