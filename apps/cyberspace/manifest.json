@@ -5,9 +5,9 @@
   "runtime": "c",
   "entry": "build/cyberspace.elf",
   "category": "social",
-  "description": "Human-operated TUI client for Cyberspace social, journal, mail, and chat workflows.",
+  "description": "TUI client for Cyberspace social, journal, mail, and chat workflows.",
   "author": "SolarOS",
-  "min_solaros": "4.19.6",
+  "min_solaros": "4.19.8",
   "tags": [
     "chat",
     "cyberspace",

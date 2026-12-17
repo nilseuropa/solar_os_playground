@@ -175,6 +175,82 @@ static void test_stream(void)
     free(chat);
 }
 
+static unsigned visible_messages;
+
+static size_t test_rows(solar_os_native_handle_t id) { (void)id; return 24; }
+static size_t test_cols(solar_os_native_handle_t id) { (void)id; return 80; }
+static int test_tui_ok(solar_os_native_handle_t id) { (void)id; return 0; }
+
+static int test_cursor(solar_os_native_handle_t id, bool visible)
+{
+    (void)visible;
+    return test_tui_ok(id);
+}
+
+static int test_box(solar_os_native_handle_t id, size_t row, size_t col,
+                    size_t height, size_t width, uint8_t attr)
+{
+    (void)row; (void)col; (void)height; (void)width; (void)attr;
+    return test_tui_ok(id);
+}
+
+static int test_input(solar_os_native_handle_t id, size_t row, size_t col, size_t width,
+                      const char *label, const char *text, solar_os_tui_input_state_t *state,
+                      uint8_t attr)
+{
+    (void)label; (void)text; (void)state;
+    return test_box(id, row, col, 0, width, attr);
+}
+
+static int test_cell(solar_os_native_handle_t id, size_t row, size_t col, size_t width,
+                     const char *text, uint8_t attr)
+{
+    unsigned number;
+    if (sscanf(text, "test-message-%u", &number) == 1) {
+        assert(number <= 20);
+        visible_messages |= 1U << number;
+    }
+    return test_box(id, row, col, 0, width, attr);
+}
+
+static void test_chat_paging(void)
+{
+    static const solar_os_native_tui_api_v1_t tui = {
+        .rows = test_rows, .cols = test_cols, .clear = test_tui_ok, .refresh = test_tui_ok,
+        .set_cursor_visible = test_cursor, .box = test_box, .draw_input = test_input,
+        .write_cell = test_cell,
+    };
+    App app = { .tui = &tui, .next_tab = -1 };
+    Chat *state = calloc(1, sizeof(*state));
+    assert(state);
+    state->app = &app;
+    for (unsigned i = 1; i <= 20; ++i) {
+        char data[160], id[8];
+        snprintf(data, sizeof(data),
+                 "{\"content\":\"test-message-%u\",\"senderUsername\":\"fixture\",\"timestamp\":%u}", i, i);
+        snprintf(id, sizeof(id), "%u", i);
+        Json *record = parse(data, strlen(data));
+        assert(record && merge_message(state, id, record, "", false));
+        drop(record);
+    }
+
+    visible_messages = 0;
+    draw_chat(state, "Fixture");
+    const unsigned newest_page = (1U << 18) | (1U << 19) | (1U << 20);
+    assert(visible_messages == newest_page);
+    page_older(state, false);
+    visible_messages = 0;
+    draw_chat(state, "Fixture");
+    assert(visible_messages == ((1U << 15) | (1U << 16) | (1U << 17)));
+    page_newer(state);
+    visible_messages = 0;
+    draw_chat(state, "Fixture");
+    assert(state->back == 0 && visible_messages == newest_page);
+
+    while (state->count) remove_message(state, state->count - 1);
+    free(state);
+}
+
 int main(void)
 {
     json = solar_os_native_json_get_service("json", 1, sizeof(*json));
@@ -193,5 +269,6 @@ int main(void)
     dispose(&body);
     test_client();
     test_stream();
+    test_chat_paging();
     assert(!allocations);
 }

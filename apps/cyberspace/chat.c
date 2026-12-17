@@ -50,6 +50,18 @@ static Buffer rendered(const Message *message, bool room)
     return text;
 }
 
+static int chat_width(const Chat *chat)
+{
+    return chat->room ? chat->app->cols - 2 : chat->app->cols * 3 / 4;
+}
+
+static int message_height(Chat *chat, const char *body, int width, int inset)
+{
+    size_t lines;
+    wrapped(chat->app, body, 0, 0, width - 2 * inset, 0, 0, &lines, (size_t)-1, NULL, NULL);
+    return (int)lines + 2 * inset;
+}
+
 static void draw_chat(Chat *chat, const char *title)
 {
     App *app = chat->app;
@@ -57,19 +69,21 @@ static void draw_chat(Chat *chat, const char *title)
     snprintf(heading, sizeof(heading), "%s%s%s", title, chat->other_typing ? "  typing..." : "",
              chat->connected ? "" : chat->retry_at == (uint64_t)-1 ? "  offline" : "  connecting...");
     chrome(app, heading, "PgUp/Dn history  Ctrl-R reconnect  Ctrl-G actions  Esc back");
-    int rows = app->rows - 7;
-    int width = chat->room ? app->cols - 2 : app->cols * 3 / 4;
+    int width = chat_width(chat);
+    int inset = chat->room ? 0 : 1;
     int row = app->rows - 6;
-    size_t end = chat->count > chat->back ? chat->count - chat->back : 0;
-    while (end && row >= 2 && rows > 0) {
+    if (chat->back && chat->back >= chat->count) chat->back = chat->count ? chat->count - 1 : 0;
+    size_t end = chat->count - chat->back;
+    chat->visible_messages = 0;
+    while (end && row >= 2) {
         const Message *message = &chat->messages[--end];
         Buffer text = rendered(message, chat->room);
-        size_t lines = 0;
         const char *body = either(text.text, "");
-        int inset = chat->room ? 0 : 1;
-        wrapped(app, body, 0, 0, width - 2 * inset, 0, 0, &lines, (size_t)-1, NULL, NULL);
-        int height = (int)lines + 2 * inset;
+        int height = message_height(chat, body, width, inset);
         int visible = height < row - 1 ? height : row - 1;
+        /* Leave a clipped message for the next page, while still advancing past
+         * a message tall enough to fill the whole viewport on its own. */
+        if (height == visible || !chat->visible_messages) ++chat->visible_messages;
         int col = !chat->room && mine(app, message->value) ? app->cols - width - 1 : 1;
         row -= visible;
         if (!chat->room && visible > 2)
@@ -79,12 +93,50 @@ static void draw_chat(Chat *chat, const char *title)
                 height - visible, NULL, (size_t)-1, NULL, NULL);
         dispose(&text);
     }
-    chat->line_count = (size_t)(app->rows > 8 ? app->rows - 8 : 1);
     app->tui->box(app->screen, app->rows - 5, 0, 3, app->cols, NORMAL);
     app->tui->draw_input(app->screen, app->rows - 4, 1, app->cols - 2, "",
                          chat->input, &chat->edit, INVERSE);
     show(app);
     chat->dirty = false;
+}
+
+static void page_older(Chat *chat, bool fetch)
+{
+    size_t end = chat->count - chat->back - chat->visible_messages;
+    if ((fetch || !end) && chat->count && *chat->older) {
+        /* Loading history can evict newer messages from the bounded window. */
+        char anchor[sizeof(chat->messages[0].id)];
+        strcpy(anchor, chat->messages[end ? end - 1 : 0].id);
+        history(chat, true);
+        for (size_t i = 0; i < chat->count; ++i) {
+            if (!strcmp(chat->messages[i].id, anchor)) {
+                end = i + (end != 0);
+                break;
+            }
+        }
+    }
+    if (end) chat->back = chat->count - end;
+    chat->dirty = true;
+}
+
+static void page_newer(Chat *chat)
+{
+    int remaining = chat->app->rows - 7;
+    int width = chat_width(chat);
+    int inset = chat->room ? 0 : 1;
+    size_t step = 0;
+    while (step < chat->back && remaining > 0) {
+        const Message *message = &chat->messages[chat->count - chat->back + step];
+        Buffer text = rendered(message, chat->room);
+        int height = message_height(chat, either(text.text, ""), width, inset);
+        dispose(&text);
+        if (height > remaining && step) break;
+        remaining -= height;
+        ++step;
+    }
+    chat->back -= step;
+    if (!chat->back) history(chat, false);
+    chat->dirty = true;
 }
 
 static void chat_actions(Chat *chat)
@@ -167,14 +219,9 @@ void chat(App *app, bool room, const char *id, const char *title)
             }
             state->dirty = true;
         } else if (key == PGUP || key == 15) {
-            size_t target = state->back + state->line_count;
-            if (target + state->line_count >= state->count || key == 15) history(state, true);
-            state->back = target < state->count ? target : state->count ? state->count - 1 : 0;
-            state->dirty = true;
+            page_older(state, key == 15);
         } else if (key == PGDN) {
-            state->back = state->back > state->line_count ? state->back - state->line_count : 0;
-            if (!state->back) history(state, false);
-            state->dirty = true;
+            page_newer(state);
         } else if (key == 18) {
             close_stream(state);
             state->retries = 0;

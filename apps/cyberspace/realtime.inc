@@ -15,7 +15,7 @@ typedef struct {
     bool room, typing, other_typing, dirty, connected;
     char endpoint[512], older[512], input[191], stream_token[TOKEN_MAX];
     solar_os_tui_input_state_t edit;
-    size_t count, back, line_count;
+    size_t count, back, visible_messages;
     Message messages[CHAT_COUNT];
     uint32_t stream;
     unsigned retries;

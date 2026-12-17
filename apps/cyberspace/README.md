@@ -8,16 +8,18 @@ human-operated use under the Cyberspace API terms for personal clients.
 
 ## Install
 
-Requires SolarOS 4.19.6 or newer on an ESP32-S3 with PSRAM, the Playground
+Requires SolarOS 4.19.8 or newer on an ESP32-S3 with PSRAM, the Playground
 and `cc` packages, a network connection, and a terminal with at least
-36 columns and 13 rows. SSH, CDC, serial, and telnet also require the native
-port-shell terminal support added on the SolarOS `dev/4.19.8` branch.
+36 columns and 13 rows.
 
-If Cyberspace 1.1.0 or earlier is installed, select it in Playground and use
-`u` to uninstall it before refreshing the catalog. The two runtimes use
-different installation directories, and an existing Python installation can
-take precedence when launching by ID. Sign in again after installing the C
-version.
+With Playground runtime migration support, installing the C version removes
+the Python copy from mounted storage after the C build and installation succeed.
+Sign in again after upgrading.
+
+On earlier firmware, use `u` to uninstall Cyberspace 1.1.0 before refreshing.
+If you already refreshed, install the C version, then move the legacy
+`playground/python/cyberspace` directory out of `playground/python` on the
+volume where it was installed. The shell command will then launch the C version.
 
 ```text
 playground refresh
