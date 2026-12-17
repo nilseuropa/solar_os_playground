@@ -826,28 +826,28 @@
       "version": "1.3.1"
     },
     {
-      "archive": "packages/cyberspace/1.2.1/cyberspace-1.2.1.sopkg",
+      "archive": "packages/cyberspace/1.2.2/cyberspace-1.2.2.sopkg",
       "author": "SolarOS",
       "category": "social",
-      "description": "Human-operated TUI client for Cyberspace social, journal, mail, and chat workflows.",
+      "description": "TUI client for Cyberspace social, journal, mail, and chat workflows.",
       "entry": "build/cyberspace.elf",
       "id": "cyberspace",
-      "min_solaros": "4.19.6",
+      "min_solaros": "4.19.8",
       "name": "Cyberspace",
       "requires": [
         "psram",
         "wifi"
       ],
       "runtime": "c",
-      "sha256": "2848844aa9d29b58a5481076ac528096ff328b0fc89e4b7e5cd47f1ec7129647",
-      "size": 33943,
+      "sha256": "b72ddf0609949abbef37478ef7540c7342fde8049d106ca66af9d0aba412a1b2",
+      "size": 34601,
       "tags": [
         "chat",
         "cyberspace",
         "social",
         "tui"
       ],
-      "version": "1.2.1"
+      "version": "1.2.2"
     },
     {
       "archive": "packages/addressbook/1.1.0/addressbook-1.1.0.sopkg",

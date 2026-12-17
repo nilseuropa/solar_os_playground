@@ -169,41 +169,7 @@ void chrome(App *app, const char *title, const char *help)
 
 void show(App *app) { app->tui->refresh(app->screen); }
 
-void wrapped(App *app, const char *text, int row, int col, int width, int height,
-             size_t top, size_t *count, size_t cursor, int *cursor_row, int *cursor_col)
-{
-    size_t index = 0, offset = 0;
-    uint32_t cp;
-    if (width < 1) width = 1;
-    if (width > 160) width = 160;
-    do {
-        char *result = app->rendered_line;
-        size_t size = 0;
-        int cell = 0;
-        while (text[offset] && text[offset] != '\n' && cell < width) {
-            if (offset == cursor && cursor_row) { *cursor_row = (int)index; *cursor_col = cell; }
-            size_t bytes = solar_os_ui_utf8_decode(text + offset, &cp);
-            if (!bytes) break;
-            memcpy(result + size, text + offset, bytes);
-            size += bytes; offset += bytes; ++cell;
-        }
-        if (offset == cursor && cursor_row && cell < width) { *cursor_row = (int)index; *cursor_col = cell; }
-        if (index >= top && index - top < (size_t)height) {
-            result[size] = 0;
-            line(app, row + (int)(index - top), col, width, result, NORMAL);
-        }
-        ++index;
-        if (!text[offset]) {
-            if (offset == cursor && cell == width && cursor_row) {
-                *cursor_row = (int)index; *cursor_col = 0;
-                ++index;
-            }
-            break;
-        }
-        if (text[offset] == '\n') ++offset;
-    } while (true);
-    if (count) *count = index;
-}
+#include "wrap.inc"
 
 int reader(App *app, const char *title, const char *text, const char *help, const char *keys)
 {
@@ -215,7 +181,7 @@ int reader(App *app, const char *title, const char *text, const char *help, cons
         int height = app->rows - 5;
         if (height < 1) height = 1;
         size_t count = 0;
-        wrapped(app, text, 2, 1, app->cols - 2, height, top, &count, (size_t)-1, NULL, NULL);
+        wrapped(app, text, true, 2, 1, app->cols - 2, height, top, &count, (size_t)-1, NULL, NULL);
         show(app);
         int key;
         do { key = read_key(app, 200, utf8); } while (key < 0 && active(app));
@@ -288,10 +254,10 @@ char *edit(App *app, const char *title, const char *initial, size_t limit, bool 
         int width = app->cols > 4 ? app->cols - 4 : 1;
         if (multi) {
             int y = 0, x = 0, height = app->rows > 6 ? app->rows - 6 : 1;
-            wrapped(app, text, 3, 2, width, 0, 0, NULL, state.cursor, &y, &x);
+            wrapped(app, text, false, 3, 2, width, 0, 0, NULL, state.cursor, &y, &x);
             if ((size_t)y < top) top = y;
             if ((size_t)y >= top + height) top = y - height + 1;
-            wrapped(app, text, 3, 2, width, height, top, NULL, state.cursor, NULL, NULL);
+            wrapped(app, text, false, 3, 2, width, height, top, NULL, state.cursor, NULL, NULL);
             app->tui->move(app->screen, (size_t)y - top + 3, x + 2);
             app->tui->set_cursor_visible(app->screen, true);
         } else {

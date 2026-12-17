@@ -213,6 +213,46 @@ static int test_cell(solar_os_native_handle_t id, size_t row, size_t col, size_t
     return test_box(id, row, col, 0, width, attr);
 }
 
+static const char *const *expected_lines;
+static size_t expected_count, written_lines;
+
+static int test_wrapped_cell(solar_os_native_handle_t id, size_t row, size_t col, size_t width,
+                             const char *text, uint8_t attr)
+{
+    assert(row == written_lines && written_lines < expected_count);
+    assert(!strcmp(text, expected_lines[written_lines++]));
+    return test_box(id, row, col, 0, width, attr);
+}
+
+static void test_wrapping(void)
+{
+    static const solar_os_native_tui_api_v1_t tui = { .write_cell = test_wrapped_cell };
+    App app = { .tui = &tui, .rows = 20, .cols = 40 };
+    size_t count;
+    const char *prose[] = {"café alpha", "beta", "", "123456789Ω", "Z"};
+    expected_lines = prose;
+    expected_count = sizeof(prose) / sizeof(prose[0]);
+    written_lines = 0;
+    wrapped(&app, "café alpha  beta\r\n\r\n123456789ΩZ", true, 0, 0, 10, 20, 0,
+            &count, (size_t)-1, NULL, NULL);
+    assert(written_lines == expected_count && count == expected_count);
+
+    const char *scrolled[] = {"beta", "gamma"};
+    expected_lines = scrolled;
+    expected_count = sizeof(scrolled) / sizeof(scrolled[0]);
+    written_lines = 0;
+    wrapped(&app, "alpha beta gamma", true, 0, 0, 8, 2, 1, &count, (size_t)-1, NULL, NULL);
+    assert(written_lines == expected_count && count == 3);
+
+    const char *verbatim[] = {"  a b", "c"};
+    expected_lines = verbatim;
+    expected_count = sizeof(verbatim) / sizeof(verbatim[0]);
+    written_lines = 0;
+    int row = -1, col = -1;
+    wrapped(&app, "  a bc", false, 0, 0, 5, 20, 0, &count, 5, &row, &col);
+    assert(written_lines == expected_count && count == expected_count && row == 1 && col == 0);
+}
+
 static void test_chat_paging(void)
 {
     static const solar_os_native_tui_api_v1_t tui = {
@@ -269,6 +309,7 @@ int main(void)
     dispose(&body);
     test_client();
     test_stream();
+    test_wrapping();
     test_chat_paging();
     assert(!allocations);
 }

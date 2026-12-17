@@ -1,7 +1,7 @@
 {
   "id": "cyberspace",
   "name": "Cyberspace",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "runtime": "c",
   "entry": "build/cyberspace.elf",
   "category": "social",

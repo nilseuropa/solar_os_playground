@@ -265,18 +265,25 @@ static void settings(App *app)
 
 static const Json *choose(App *app, const char *title, const Json *object, const char *empty)
 {
-    const char *names[32];
-    char labels[32][64];
+    size_t items = jcount(object);
+    if (!items) { status(app, empty); return NULL; }
+    struct {
+        const char *names[32];
+        char labels[32][64];
+    } *options = malloc(sizeof(*options));
+    if (!options) { status(app, "Out of memory"); return NULL; }
     size_t count = 0;
-    while (count < 32 && count < jcount(object)) {
+    while (count < 32 && count < items) {
         const char *name = json->key(element(object, count));
         if (!name) break;
-        snprintf(labels[count], sizeof(labels[count]), "%s  %s", name, truth(object, name) ? "on" : "off");
-        names[count] = labels[count];
+        snprintf(options->labels[count], sizeof(options->labels[count]), "%s  %s", name,
+                 truth(object, name) ? "on" : "off");
+        options->names[count] = options->labels[count];
         ++count;
     }
-    if (!count) { status(app, empty); return NULL; }
-    int key = menu(app, title, names, count);
+    int key = count ? menu(app, title, options->names, count) : -1;
+    if (!count) status(app, empty);
+    free(options);
     return key < 0 ? NULL : element(object, key);
 }
 

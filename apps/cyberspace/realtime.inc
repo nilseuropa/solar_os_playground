@@ -14,6 +14,9 @@ typedef struct {
     App *app;
     bool room, typing, other_typing, dirty, connected;
     char endpoint[512], older[512], input[191], stream_token[TOKEN_MAX];
+    /* Scratch owned by this conversation across synchronous HTTP calls. */
+    char request_path[1024], history_anchor[sizeof(((Message *)0)->id)];
+    const char *menu_items[64];
     solar_os_tui_input_state_t edit;
     size_t count, back, visible_messages;
     Message messages[CHAT_COUNT];
@@ -92,12 +95,12 @@ static const char *segment(const char *path, char *key, size_t capacity)
     return *path == '/' || !*path ? path : NULL;
 }
 
-static void merge_value(Buffer *out, const Json *base, const Json *update, const char *path, unsigned depth)
+static void merge_value(Buffer *out, const Json *base, const Json *update, const char *path,
+                        unsigned depth, char *key, size_t key_capacity)
 {
     if (!*path) { json_value(out, update, depth); return; }
     if (depth >= 32) { out->failed = true; return; }
-    char key[160];
-    const char *tail = segment(path, key, sizeof(key));
+    const char *tail = segment(path, key, key_capacity);
     if (!tail || !*key) { out->failed = true; return; }
     bool first = true;
     append(out, "{");
@@ -110,7 +113,8 @@ static void merge_value(Buffer *out, const Json *base, const Json *update, const
         if (!first) append(out, ",");
         quoted(out, key);
         append(out, ":");
-        merge_value(out, field(base, key), update, tail, depth + 1);
+        const Json *child = field(base, key);
+        merge_value(out, child, update, tail, depth + 1, key, key_capacity);
     }
     append(out, "}");
 }
@@ -157,7 +161,8 @@ static bool merge_message(Chat *chat, const char *id, const Json *value, const c
     }
     if (!*path && json_kind(value) != SOLAR_OS_NATIVE_JSON_OBJECT) return true;
     Buffer payload = {0};
-    merge_value(&payload, old ? old->value : NULL, value, path, 0);
+    char key[sizeof(chat->messages[0].id)];
+    merge_value(&payload, old ? old->value : NULL, value, path, 0, key, sizeof(key));
     if (payload.failed) { dispose(&payload); return false; }
     if (old && !strcmp(old->encoded, payload.text)) { dispose(&payload); return true; }
     Json *record = parse(payload.text, payload.size);
@@ -379,13 +384,15 @@ static void poll_stream(Chat *chat, const char *id)
     }
 }
 
+static void signal_path(Chat *chat, const char *suffix)
+{
+    snprintf(chat->request_path, sizeof(chat->request_path), "%s%s", chat->endpoint, suffix);
+}
+
 static Json *signal_chat(Chat *chat, int method, const char *suffix)
 {
-    char path[544];
-    if (strlen(chat->endpoint) + strlen(suffix) >= sizeof(path)) return NULL;
-    strcpy(path, chat->endpoint);
-    strcat(path, suffix);
-    return request(chat->app, method, path, NULL);
+    signal_path(chat, suffix);
+    return request(chat->app, method, chat->request_path, NULL);
 }
 
 static uint64_t interval(const Json *doc, uint32_t fallback)

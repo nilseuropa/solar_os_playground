@@ -109,7 +109,7 @@ int read_key(App *app, unsigned timeout, char utf8[5]);
 void chrome(App *app, const char *title, const char *help);
 void line(App *app, int row, int col, int width, const char *text, int attr);
 void sanitize(char *out, size_t capacity, const char *text, bool multiline);
-void wrapped(App *app, const char *text, int row, int col, int width, int height,
+void wrapped(App *app, const char *text, bool words, int row, int col, int width, int height,
              size_t top, size_t *count, size_t cursor, int *cursor_row, int *cursor_col);
 void show(App *app);
 void message(App *app, const char *title, const char *text);

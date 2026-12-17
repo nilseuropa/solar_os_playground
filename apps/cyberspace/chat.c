@@ -55,10 +55,10 @@ static int chat_width(const Chat *chat)
     return chat->room ? chat->app->cols - 2 : chat->app->cols * 3 / 4;
 }
 
-static int message_height(Chat *chat, const char *body, int width, int inset)
+static int message_height(Chat *chat, const char *body, bool words, int width, int inset)
 {
     size_t lines;
-    wrapped(chat->app, body, 0, 0, width - 2 * inset, 0, 0, &lines, (size_t)-1, NULL, NULL);
+    wrapped(chat->app, body, words, 0, 0, width - 2 * inset, 0, 0, &lines, (size_t)-1, NULL, NULL);
     return (int)lines + 2 * inset;
 }
 
@@ -79,7 +79,8 @@ static void draw_chat(Chat *chat, const char *title)
         const Message *message = &chat->messages[--end];
         Buffer text = rendered(message, chat->room);
         const char *body = either(text.text, "");
-        int height = message_height(chat, body, width, inset);
+        bool words = !styled(message->value, "art");
+        int height = message_height(chat, body, words, width, inset);
         int visible = height < row - 1 ? height : row - 1;
         /* Leave a clipped message for the next page, while still advancing past
          * a message tall enough to fill the whole viewport on its own. */
@@ -88,7 +89,7 @@ static void draw_chat(Chat *chat, const char *title)
         row -= visible;
         if (!chat->room && visible > 2)
             app->tui->box(app->screen, row + 1, col, visible, width, NORMAL);
-        wrapped(app, body, row + 1 + inset, col + inset, width - 2 * inset,
+        wrapped(app, body, words, row + 1 + inset, col + inset, width - 2 * inset,
                 visible > 2 * inset ? visible - 2 * inset : 0,
                 height - visible, NULL, (size_t)-1, NULL, NULL);
         dispose(&text);
@@ -105,11 +106,10 @@ static void page_older(Chat *chat, bool fetch)
     size_t end = chat->count - chat->back - chat->visible_messages;
     if ((fetch || !end) && chat->count && *chat->older) {
         /* Loading history can evict newer messages from the bounded window. */
-        char anchor[sizeof(chat->messages[0].id)];
-        strcpy(anchor, chat->messages[end ? end - 1 : 0].id);
+        strcpy(chat->history_anchor, chat->messages[end ? end - 1 : 0].id);
         history(chat, true);
         for (size_t i = 0; i < chat->count; ++i) {
-            if (!strcmp(chat->messages[i].id, anchor)) {
+            if (!strcmp(chat->messages[i].id, chat->history_anchor)) {
                 end = i + (end != 0);
                 break;
             }
@@ -128,7 +128,7 @@ static void page_newer(Chat *chat)
     while (step < chat->back && remaining > 0) {
         const Message *message = &chat->messages[chat->count - chat->back + step];
         Buffer text = rendered(message, chat->room);
-        int height = message_height(chat, either(text.text, ""), width, inset);
+        int height = message_height(chat, either(text.text, ""), !styled(message->value, "art"), width, inset);
         dispose(&text);
         if (height > remaining && step) break;
         remaining -= height;
@@ -143,15 +143,14 @@ static void chat_actions(Chat *chat)
 {
     App *app = chat->app;
     if (!chat->count) return;
-    const char *menu_items[CHAT_COUNT];
     char (*names)[64] = malloc(chat->count * sizeof(*names));
     if (!names) { status(app, "Out of memory"); return; }
     for (size_t i = 0; i < chat->count; ++i) {
         Message *message = &chat->messages[chat->count - i - 1];
         snprintf(names[i], sizeof(names[i]), "%s  %s", author(message->value), message->timestamp);
-        menu_items[i] = names[i];
+        chat->menu_items[i] = names[i];
     }
-    int selected = menu(app, "Messages", menu_items, chat->count);
+    int selected = menu(app, "Messages", chat->menu_items, chat->count);
     free(names);
     if (selected < 0) return;
     Message *item = &chat->messages[chat->count - (size_t)selected - 1];
@@ -162,12 +161,13 @@ static void chat_actions(Chat *chat)
     else if (action == 1 && (!styled(item->value, "spoiler") || item->revealed))
         copy_attachment(app, item->value);
     else if (action == 2) {
-        char path[1024], prefix[544];
-        snprintf(prefix, sizeof(prefix), "%s/messages/", chat->endpoint);
-        if (route(path, sizeof(path), prefix, item->id, own ? "" : "/flag")) {
+        size_t endpoint_length = strlen(chat->endpoint);
+        memcpy(chat->request_path, chat->endpoint, endpoint_length);
+        if (route(chat->request_path + endpoint_length, sizeof(chat->request_path) - endpoint_length,
+                  "/messages/", item->id, own ? "" : "/flag")) {
             if (own && confirm(app, "Delete message?", "This cannot be undone."))
-                write_action(app, DELETE, path, NULL, "Message deleted");
-            else if (!own) report(app, path);
+                write_action(app, DELETE, chat->request_path, NULL, "Message deleted");
+            else if (!own) report(app, chat->request_path);
         }
     }
     chat->dirty = true;
@@ -177,11 +177,11 @@ static void room_users(Chat *chat)
 {
     Json *doc = signal_chat(chat, GET, "/users");
     const Json *items = field(doc, "data");
-    const char *names[64];
     size_t size = jcount(items);
-    if (size > 64) size = 64;
-    for (size_t i = 0; i < size; ++i) names[i] = label(element(items, i));
-    if (doc) menu(chat->app, "Room users", names, size);
+    size_t capacity = sizeof(chat->menu_items) / sizeof(chat->menu_items[0]);
+    if (size > capacity) size = capacity;
+    for (size_t i = 0; i < size; ++i) chat->menu_items[i] = label(element(items, i));
+    if (doc) menu(chat->app, "Room users", chat->menu_items, size);
     drop(doc);
     chat->dirty = true;
 }
@@ -251,9 +251,8 @@ void chat(App *app, bool room, const char *id, const char *title)
     }
     close_stream(state);
     if (room || state->typing) {
-        char path[544];
-        snprintf(path, sizeof(path), "%s/%s", state->endpoint, room ? "presence" : "typing");
-        end_presence(app, path);
+        signal_path(state, room ? "/presence" : "/typing");
+        end_presence(app, state->request_path);
     }
     while (state->count) remove_message(state, state->count - 1);
     memset(state, 0, sizeof(*state));

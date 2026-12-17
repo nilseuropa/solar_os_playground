@@ -270,16 +270,16 @@ static Json *perform(App *app, int method, const char *path, const Buffer *body,
             if (strlen(verification) < sizeof(app->verification))
                 strcpy(app->verification, verification);
         }
-        char safe[180];
-        sanitize(safe, sizeof(safe), get(error, "message"), false);
-        snprintf(app->status, sizeof(app->status), "HTTP %d  %s", (int)info.status, safe);
+        char *safe = app->sanitized_line;
+        sanitize(safe, 180, get(error, "message"), false);
+        snprintf(app->status, sizeof(app->status), "HTTP %d  %.179s", (int)info.status, safe);
         for (uint32_t i = 0; i < info.header_count; ++i) {
             char name[64], value[48];
             uint32_t name_size, value_size;
             if (!app->http->response_header(response, i, name, sizeof(name), value,
                                            sizeof(value), &name_size, &value_size) &&
                 (!strcmp(name, "Retry-After") || !strcmp(name, "retry-after"))) {
-                sanitize(safe, sizeof(safe), value, false);
+                sanitize(safe, 180, value, false);
                 size_t size = strlen(app->status);
                 snprintf(app->status + size, sizeof(app->status) - size, "  Retry after %s", safe);
                 break;
