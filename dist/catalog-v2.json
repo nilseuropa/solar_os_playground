@@ -50,6 +50,30 @@
       "version": "1.0.0"
     },
     {
+      "archive": "packages/ballshader-livescript/1.0.0/ballshader-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "examples",
+      "description": "A chrome ball bouncing over a checkerboard, ray traced by a LiveScript shader on the ESP32-S3's vector unit.",
+      "entry": "ballshader.sc",
+      "id": "ballshader-livescript",
+      "min_solaros": "4.19.3",
+      "name": "Ball Shader",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "963f2c20f05d11a2f9fa98e5e41d1c1432462b00721db176494aa3eeb55bd0cc",
+      "size": 4388,
+      "tags": [
+        "demo",
+        "graphics",
+        "livescript",
+        "shader"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "archive": "packages/boing/1.0.0/boing-1.0.0.sopkg",
       "author": "SolarOS",
       "category": "examples",
@@ -230,6 +254,55 @@
       "version": "1.0.0"
     },
     {
+      "archive": "packages/music3d-livescript/1.0.0/music3d-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "examples",
+      "description": "A shaded torus turning over a starfield while the synthesizer plays a three-part tune in the background.",
+      "entry": "music3d.sc",
+      "id": "music3d-livescript",
+      "min_solaros": "4.19.6",
+      "name": "Music 3D",
+      "requires": [
+        "audio",
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "e8cacfebd571cd853e06060a4f9a8c928ab6786ff2151a029eab400de429280a",
+      "size": 5158,
+      "tags": [
+        "3d",
+        "demo",
+        "livescript",
+        "music",
+        "synth"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/touchpaint-livescript/1.0.0/touchpaint-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "examples",
+      "description": "Paint with a finger on the touch screen: a palette of nine colours and a box that clears the picture.",
+      "entry": "touchpaint.sc",
+      "id": "touchpaint-livescript",
+      "min_solaros": "4.19.6",
+      "name": "Touch Paint",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "d16756e0545f0f89566437af96b8ea35df6d46eb0885675a0c21c5001821f38f",
+      "size": 3069,
+      "tags": [
+        "drawing",
+        "livescript",
+        "touch"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "archive": "packages/vision-basics/1.0.0/vision-basics-1.0.0.sopkg",
       "author": "SolarOS",
       "category": "examples",
@@ -327,7 +400,7 @@
       "version": "1.0.4"
     },
     {
-      "archive": "packages/gt32-livescript/1.0.0/gt32-livescript-1.0.0.sopkg",
+      "archive": "packages/gt32-livescript/1.1.0/gt32-livescript-1.1.0.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "Drive and walk through a 3D city with traffic, pedestrians, and missions.",
@@ -340,8 +413,8 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "e09327c5252d38ffea375943f4cc11c551ba2257b80d7d653b20b40039d4bae3",
-      "size": 40540,
+      "sha256": "8bca2ed00c3996aa9c8e3285ae333e50b051313523421b9085b7398a593f8adb",
+      "size": 41168,
       "tags": [
         "3d",
         "driving",
@@ -349,7 +422,7 @@
         "livescript",
         "sandbox"
       ],
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "archive": "packages/hearth/1.0.0/hearth-1.0.0.sopkg",
@@ -376,7 +449,7 @@
       "version": "1.0.0"
     },
     {
-      "archive": "packages/ironforge-livescript/1.0.2/ironforge-livescript-1.0.2.sopkg",
+      "archive": "packages/ironforge-livescript/1.1.0/ironforge-livescript-1.1.0.sopkg",
       "author": "Yves Bazin",
       "category": "games",
       "description": "A first-person shooter with stairs, ledges, doors, keys and monsters, in the style of the mid-90s.",
@@ -389,15 +462,15 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "4f4910a2f15c6622091bf50d85f822fef73e09b0909b50e8464c64da05e8a079",
-      "size": 123796,
+      "sha256": "179c99dacfe3f6cd66714862dbfc6cc8288a3ac5a0196d49c96540f2a00841b4",
+      "size": 124386,
       "tags": [
         "3d",
         "fps",
         "livescript",
         "shooter"
       ],
-      "version": "1.0.2"
+      "version": "1.1.0"
     },
     {
       "archive": "packages/lumenfall-livescript/1.0.2/lumenfall-livescript-1.0.2.sopkg",
