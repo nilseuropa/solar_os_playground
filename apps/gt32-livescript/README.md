@@ -3,7 +3,7 @@
 Explore a 3D city on foot or by car, with traffic, pedestrians, and missions.
 
 Requires SolarOS 4.19.3 or later on an ESP32-S3 with PSRAM, native module
-support, a display, a keyboard or a touch screen, and LiveScript 0.9.0 or
+support, a display, a keyboard or a touch screen, and LiveScript 0.10.0 or
 later (for the touch screen). LiveScript compiles the game when it starts.
 
 ```text

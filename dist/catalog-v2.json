@@ -254,6 +254,55 @@
       "version": "1.0.0"
     },
     {
+      "archive": "packages/music3d-livescript/1.0.0/music3d-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "examples",
+      "description": "A shaded torus turning over a starfield while the synthesizer plays a three-part tune in the background.",
+      "entry": "music3d.sc",
+      "id": "music3d-livescript",
+      "min_solaros": "4.19.6",
+      "name": "Music 3D",
+      "requires": [
+        "audio",
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "e8cacfebd571cd853e06060a4f9a8c928ab6786ff2151a029eab400de429280a",
+      "size": 5158,
+      "tags": [
+        "3d",
+        "demo",
+        "livescript",
+        "music",
+        "synth"
+      ],
+      "version": "1.0.0"
+    },
+    {
+      "archive": "packages/touchpaint-livescript/1.0.0/touchpaint-livescript-1.0.0.sopkg",
+      "author": "Yves Bazin",
+      "category": "examples",
+      "description": "Paint with a finger on the touch screen: a palette of nine colours and a box that clears the picture.",
+      "entry": "touchpaint.sc",
+      "id": "touchpaint-livescript",
+      "min_solaros": "4.19.6",
+      "name": "Touch Paint",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "livescript",
+      "sha256": "d16756e0545f0f89566437af96b8ea35df6d46eb0885675a0c21c5001821f38f",
+      "size": 3069,
+      "tags": [
+        "drawing",
+        "livescript",
+        "touch"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "archive": "packages/vision-basics/1.0.0/vision-basics-1.0.0.sopkg",
       "author": "SolarOS",
       "category": "examples",
@@ -364,8 +413,8 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "9989c75e3f110e88f8b0a2e4af75c0bfa657597eb6a52cbec179eebecd3a29d5",
-      "size": 41167,
+      "sha256": "8bca2ed00c3996aa9c8e3285ae333e50b051313523421b9085b7398a593f8adb",
+      "size": 41168,
       "tags": [
         "3d",
         "driving",
@@ -413,8 +462,8 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "d4a282f3cf55b5a6459273d24767de3689dca5827cbc8e049daea4e9755e90ee",
-      "size": 124385,
+      "sha256": "179c99dacfe3f6cd66714862dbfc6cc8288a3ac5a0196d49c96540f2a00841b4",
+      "size": 124386,
       "tags": [
         "3d",
         "fps",

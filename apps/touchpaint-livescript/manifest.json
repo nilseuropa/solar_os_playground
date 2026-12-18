@@ -1,0 +1,20 @@
+{
+  "id": "touchpaint-livescript",
+  "name": "Touch Paint",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "touchpaint.sc",
+  "category": "examples",
+  "description": "Paint with a finger on the touch screen: a palette of nine colours and a box that clears the picture.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.6",
+  "tags": [
+    "drawing",
+    "livescript",
+    "touch"
+  ],
+  "requires": [
+    "gfx",
+    "psram"
+  ]
+}
