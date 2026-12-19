@@ -29,7 +29,7 @@ capability, and size contract.
 with the privileges of their runtime. Review LiveScript contributions as
 native code that is compiled on the device. Playground builds C and LiveScript
 applications during installation and stores the generated executables on the
-device. See the [LiveScript guide](https://github.com/nilseuropa/solaros-livescript#readme).
+device. See the [LiveScript guide](https://github.com/vulcanlogic/solaros-livescript#readme).
 
 ## Fix a failing catalog check
 
