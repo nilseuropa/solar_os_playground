@@ -1,11 +1,13 @@
 // touchpaint.sc: paint with a finger on the touch screen (LiveScript).
-// The band at the top is the palette: touch a colour to paint with it; the
-// last box (dark grey) clears the picture. Ctrl+C stops it.
+// Touch a colour in the palette, the dark grey box to clear the picture,
+// or the box marked with an X to quit. Ctrl+C also stops it.
 // touched() is 1 while a finger is on the screen; touchX() and touchY() are
 // where it is, in touch coordinates (touchWidth() x touchHeight()), scaled
 // here to the screen.
 
-#define BOXES 10
+#define BOXES 11
+#define CLEAR_BOX 9
+#define QUIT_BOX 10
 
 uint16_t palette[BOXES];
 int band;
@@ -42,14 +44,26 @@ void dot(int x, int y, uint16_t c)
 // the palette, a white frame around the colour in use
 void drawPalette(int chosen)
 {
-   int w = width / BOXES;
    for (int i = 0; i < BOXES; i++)
    {
+      int left = (i * width + BOXES - 1) / BOXES;
+      int right = ((i + 1) * width + BOXES - 1) / BOXES;
       uint16_t frame = color565(40, 40, 40);
       if (i == chosen)
          frame = color565(255, 255, 255);
-      box(i * w, 0, i * w + w, band, frame);
-      box(i * w + 4, 4, i * w + w - 4, band - 4, palette[i]);
+      box(left, 0, right, band, frame);
+      box(left + 2, 2, right - 2, band - 2, palette[i]);
+      if (i == QUIT_BOX)
+      {
+         int x = (left + right) / 2;
+         int y = band / 2;
+         uint16_t mark = color565(255, 255, 255);
+         for (int d = -3; d <= 3; d++)
+         {
+            box(x + d, y + d, x + d + 1, y + d + 1, mark);
+            box(x - d, y + d, x - d + 1, y + d + 1, mark);
+         }
+      }
    }
 }
 
@@ -62,6 +76,8 @@ int main()
 {
    enableGraphicMode();
    band = height / 8;
+   if (band < 12)
+      band = 12;
    brush = width / 400 + 1;   // 2 on a 480-pixel screen: a dot 4 pixels across
    palette[0] = color565(255, 255, 255);
    palette[1] = color565(255, 0, 0);
@@ -72,7 +88,8 @@ int main()
    palette[6] = color565(0, 0, 255);
    palette[7] = color565(255, 0, 255);
    palette[8] = color565(0, 0, 0);
-   palette[9] = color565(64, 64, 64); // the clear box
+   palette[CLEAR_BOX] = color565(64, 64, 64);
+   palette[QUIT_BOX] = color565(128, 0, 0);
    int chosen = 0;
    clearCanvas();
    drawPalette(chosen);
@@ -91,13 +108,15 @@ int main()
          int y = touchY() * height / touchHeight();
          if (y < band)
          {
-            // a new touch on the palette picks a colour, or clears
+            // Only a new touch activates a box.
             if (wasTouched == 0)
             {
-               int i = x / (width / BOXES);
+               int i = x * BOXES / width;
                if (i >= BOXES)
                   i = BOXES - 1;
-               if (i == BOXES - 1)
+               if (i == QUIT_BOX)
+                  return 0;
+               if (i == CLEAR_BOX)
                   clearCanvas();
                else
                {

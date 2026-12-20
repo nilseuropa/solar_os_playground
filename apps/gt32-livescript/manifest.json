@@ -7,7 +7,7 @@
   "category": "games",
   "description": "Drive and walk through a 3D city with traffic, pedestrians, and missions.",
   "author": "Yves Bazin",
-  "min_solaros": "4.19.3",
+  "min_solaros": "4.19.8",
   "tags": [
     "3d",
     "driving",

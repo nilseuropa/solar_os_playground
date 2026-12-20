@@ -7,7 +7,7 @@
   "category": "examples",
   "description": "Paint with a finger on the touch screen: a palette of nine colours and a box that clears the picture.",
   "author": "Yves Bazin",
-  "min_solaros": "4.19.6",
+  "min_solaros": "4.19.8",
   "tags": [
     "drawing",
     "livescript",

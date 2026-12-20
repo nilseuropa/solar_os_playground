@@ -63,8 +63,8 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "963f2c20f05d11a2f9fa98e5e41d1c1432462b00721db176494aa3eeb55bd0cc",
-      "size": 4388,
+      "sha256": "f3aaedf172708755fb156d07246e9b40434013bf24b842258af97d74662b7de2",
+      "size": 4365,
       "tags": [
         "demo",
         "graphics",
@@ -260,7 +260,7 @@
       "description": "A shaded torus turning over a starfield while the synthesizer plays a three-part tune in the background.",
       "entry": "music3d.sc",
       "id": "music3d-livescript",
-      "min_solaros": "4.19.6",
+      "min_solaros": "4.19.8",
       "name": "Music 3D",
       "requires": [
         "audio",
@@ -268,7 +268,7 @@
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "e8cacfebd571cd853e06060a4f9a8c928ab6786ff2151a029eab400de429280a",
+      "sha256": "7f4722005a001671dfa5dbbfb2d8b951cdace6ac0c8750736a6a2db0ab6312a0",
       "size": 5158,
       "tags": [
         "3d",
@@ -286,15 +286,15 @@
       "description": "Paint with a finger on the touch screen: a palette of nine colours and a box that clears the picture.",
       "entry": "touchpaint.sc",
       "id": "touchpaint-livescript",
-      "min_solaros": "4.19.6",
+      "min_solaros": "4.19.8",
       "name": "Touch Paint",
       "requires": [
         "gfx",
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "d16756e0545f0f89566437af96b8ea35df6d46eb0885675a0c21c5001821f38f",
-      "size": 3069,
+      "sha256": "73cda423d74dd916652cb28f213040e94682bfd91e928dc63c99bc6b024b9625",
+      "size": 3231,
       "tags": [
         "drawing",
         "livescript",
@@ -406,15 +406,15 @@
       "description": "Drive and walk through a 3D city with traffic, pedestrians, and missions.",
       "entry": "gt32.sc",
       "id": "gt32-livescript",
-      "min_solaros": "4.19.3",
+      "min_solaros": "4.19.8",
       "name": "GT 32",
       "requires": [
         "gfx",
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "8bca2ed00c3996aa9c8e3285ae333e50b051313523421b9085b7398a593f8adb",
-      "size": 41168,
+      "sha256": "aba5d765e27c0ed03f1f205ea3e45ff13278a34c3afdaee856913e4700e58c2a",
+      "size": 41342,
       "tags": [
         "3d",
         "driving",
@@ -455,15 +455,15 @@
       "description": "A first-person shooter with stairs, ledges, doors, keys and monsters, in the style of the mid-90s.",
       "entry": "ironforge.sc",
       "id": "ironforge-livescript",
-      "min_solaros": "4.19.3",
+      "min_solaros": "4.19.8",
       "name": "Ironforge",
       "requires": [
         "gfx",
         "psram"
       ],
       "runtime": "livescript",
-      "sha256": "179c99dacfe3f6cd66714862dbfc6cc8288a3ac5a0196d49c96540f2a00841b4",
-      "size": 124386,
+      "sha256": "2d0bc55e170841fdf683a987a8977a76aa5d99573a89d3b6f687df7b4ff639e8",
+      "size": 124381,
       "tags": [
         "3d",
         "fps",

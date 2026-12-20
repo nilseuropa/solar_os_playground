@@ -3787,8 +3787,8 @@ void titleBeach(int t) {
   titleMenu(t, rgb(236, 64, 132), rgb(255, 200, 220), rgb(40, 10, 60), rgb(30, 10, 50), 65535);
 }
 
-// Shows the title until Enter is pressed and let go; up/down switch the screen at once.
-void titleScreen() {
+// Shows the title until Enter is released or the Quit corner is tapped.
+int titleScreen(int waitForRelease) {
   int t;
   int k;
   int lastK;
@@ -3800,8 +3800,12 @@ void titleScreen() {
   while (1) {
     fbo = frameOffset();
     titleBeach(t);
+    drawText(4, 4, "Quit");
     present();
     t++;
+    // Let the player lift the finger that opened the title before quitting.
+    if (touched() == 0) waitForRelease = 0;
+    if (waitForRelease == 0 && touchKey(KEY_QUIT) != 0) return 0;
     k = keyDown(KEY_UP) + keyDown(KEY_DOWN) * 2;
     if (k != 0) {
       if (lastK == 0) {
@@ -3814,7 +3818,7 @@ void titleScreen() {
     if (keyDown(KEY_ENTER) != 0) {
       seenE = 1;
     } else {
-      if (seenE == 1) return;
+      if (seenE == 1) return 1;
     }
   }
 }
@@ -4028,7 +4032,7 @@ int main() {
   mPoint(8, 7, 0);
   mX = 8 * PITCH + LANE;
   initTitle();
-  titleScreen();
+  if (titleScreen(0) == 0) return 0;
   placeCamera();
   initRows();
   last = millis();
@@ -4047,7 +4051,7 @@ int main() {
     present();
     // Escape: back to the title screen (to change the screen), then on
     if (keyDown(KEY_QUIT) != 0) {
-      titleScreen();
+      if (titleScreen(1) == 0) return 0;
       last = millis();
       acc = 0;
     }

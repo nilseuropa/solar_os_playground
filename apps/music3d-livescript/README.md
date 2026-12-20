@@ -10,7 +10,7 @@ dropped, shaded by their angle to a light, sorted from far to near and filled
 one row at a time with `vfill16()`, at half the screen's size, then shown
 enlarged by `presentCanvas()`.
 
-Requires SolarOS 4.19.6 or later on an ESP32-S3 with PSRAM, native module
+Requires SolarOS 4.19.8 or later on an ESP32-S3 with PSRAM, native module
 support, a display, audio output, and LiveScript 0.11.0 or later (the sound
 functions).
 

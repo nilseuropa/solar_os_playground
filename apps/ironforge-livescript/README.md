@@ -4,10 +4,9 @@ A first-person shooter with the technology of the mid-90s: a grid of cells, each
 
 The monster, face, weapon, pickup and title art in `ironforge.wad` comes from the Freedoom project under its BSD licence (`ironforge-freedoom-COPYING.txt`). This is the biggest script in the catalog: compiling it takes several minutes.
 
-Requires SolarOS 4.19.3 or later on an ESP32-S3 with PSRAM, native module
+Requires SolarOS 4.19.8 or later on an ESP32-S3 with PSRAM, native module
 support, a display, a keyboard or a touch screen, and LiveScript 0.10.0 or
-later (for the touch screen). The game scales to fit the display and
-preserves its aspect ratio.
+later. The game scales to fit the display and preserves its aspect ratio.
 
 ```text
 pkg install livescript
