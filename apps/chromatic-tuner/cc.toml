@@ -1,0 +1,2 @@
+sources = ["main.c", "pitch.c"]
+output = "build/chromatic-tuner.elf"

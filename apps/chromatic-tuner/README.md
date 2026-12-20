@@ -7,12 +7,12 @@ cents around that note. The center band marks the in-tune region.
 Hold the sound source near the microphone and sustain one clear note at a
 time. The single tuner face always shows its needle and signal meter, with a
 large `--` until a note locks. A detected note adds its frequency, name and
-octave, cents, and pitch confidence. Detection covers approximately 50 through
-900 Hz and uses A4 = 440 Hz.
+octave, and cents. Larger displays also show pitch confidence and tuning
+direction. Detection covers approximately 50 through 900 Hz and uses A4 = 440 Hz.
 
 ## Controls
 
-- Left/Right (or `-`/`+`) adjusts input sensitivity from 1x through 16x.
+- Left/Right, Down/Up, or `-`/`+` adjusts input sensitivity from 1x through 16x.
 - Escape or `Q` exits.
 
 The tuner starts at 8x input sensitivity. Reduce it if a loud instrument clips
@@ -22,10 +22,18 @@ the system microphone setting.
 
 ## Requirements
 
-Chromatic Tuner requires SolarOS 4.8.9 or newer, a graphic display, an audio
-input, PSRAM-backed Python, and the `solaros.audio.capture` and `solaros.dsp`
-APIs. It captures at most 4096 native frames per update. The app does not write
-recordings to storage.
+Chromatic Tuner requires SolarOS 4.19.4 or newer, an ESP32-S3 with PSRAM, a
+graphics display, an audio input, and the SolarOS audio, streams, and DSP
+services. Playground uses `cc` to build the app during installation. Run these
+commands from a display shell.
+
+```text
+playground install chromatic-tuner
+playground run chromatic-tuner
+```
+
+The tuner processes 4096 native PCM frames per update. It releases the audio
+input when you exit or switch sessions and writes no recordings to storage.
 
 Room noise, simultaneous notes, strong echoes, or a weak signal can prevent a
 stable reading. For best results, play a single sustained note and mute other

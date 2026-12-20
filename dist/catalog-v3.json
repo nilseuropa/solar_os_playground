@@ -801,21 +801,22 @@
       "version": "1.0.1"
     },
     {
-      "archive": "packages/chromatic-tuner/1.0.0/chromatic-tuner-1.0.0.sopkg",
+      "archive": "packages/chromatic-tuner/2.0.0/chromatic-tuner-2.0.0.sopkg",
       "author": "SolarOS",
       "category": "music",
       "description": "Shows the nearest chromatic note and tuning deviation in cents.",
-      "entry": "tuner.py",
+      "entry": "build/chromatic-tuner.elf",
       "id": "chromatic-tuner",
-      "min_solaros": "4.8.9",
+      "min_solaros": "4.19.4",
       "name": "Chromatic Tuner",
       "requires": [
         "audio_input",
-        "gfx"
+        "gfx",
+        "psram"
       ],
-      "runtime": "python",
-      "sha256": "7f7b8d5b4abd638563bbc18e75219978b1441ad07337905fc73bce9fec721c55",
-      "size": 6365,
+      "runtime": "c",
+      "sha256": "e0f79ecb07ba1bb35bbca632f3b795fe5e9b86227c0e5ba9754a31d90c4bd2e4",
+      "size": 8446,
       "tags": [
         "audio",
         "chromatic",
@@ -823,7 +824,7 @@
         "pitch",
         "tuner"
       ],
-      "version": "1.0.0"
+      "version": "2.0.0"
     },
     {
       "archive": "packages/formulas/1.0.0/formulas-1.0.0.sopkg",
