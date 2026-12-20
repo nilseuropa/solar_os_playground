@@ -23,6 +23,19 @@
 //
 // Q or Left, D or Right, Z or Up, S or Down to drive and walk, Enter or E,
 // Space to brake, V the view, W wanted, T the time of day, Escape back.
+// On a touch screen, one finger (the zones scale with the screen; here in
+// 800 x 480):
+//   +-------+---------------------------+-------+
+//   | Esc   |            up             | view  |   corners 120 x 100
+//   +-------+                           +-------+
+//   | left  |---------------------------| right |   the upper half of a
+//   | + up  |   brake     |    enter    | + up  |   side band also goes
+//   |-------|---------------------------|-------|   (steer while driving)
+//   | left  |           down            | right |
+//   +-------+                           +-------+
+//   | time  |                           |wanted |
+//   +-------+---------------------------+-------+
+//    0..199           200..599           600..799
 // Ctrl+C ends it. The game centers its 400x240 canvas and scales down to
 // fit a smaller display. Full-screen mode doubles pixels where supported.
 
@@ -254,7 +267,57 @@ void setWindow(int on) {
 // KEY_LEFT 1, KEY_RIGHT 2, KEY_UP 3, KEY_DOWN 4, KEY_QUIT 5, KEY_ENTER 6,
 // KEY_VIEW 7, KEY_BRAKE 8, KEY_WANTED 9, KEY_TIME 10: the letters of the
 // MaTouch sketch, and the arrows (livescript's 128..131)
+// the touch screen as those keys (the drawing above), one finger
+int touchKey(int key) {
+  if (touched() == 0) return 0;
+  // in an 800 x 480 frame, whatever the screen's size
+  int x = touchX() * 800 / touchWidth();
+  int y = touchY() * 480 / touchHeight();
+  int corner = 0;
+  if (y < 100) {
+    if (x < 120) corner = 5;
+    if (x >= 680) corner = 7;
+  }
+  if (y >= 380) {
+    if (x < 120) corner = 10;
+    if (x >= 680) corner = 9;
+  }
+  if (corner != 0) {
+    if (corner == key) return 1;
+    return 0;
+  }
+  if (x < 200) {
+    if (key == 1) return 1;
+    if (key == 3) {
+      if (y < 240) return 1;
+    }
+    return 0;
+  }
+  if (x >= 600) {
+    if (key == 2) return 1;
+    if (key == 3) {
+      if (y < 240) return 1;
+    }
+    return 0;
+  }
+  if (y < 160) {
+    if (key == 3) return 1;
+    return 0;
+  }
+  if (y >= 320) {
+    if (key == 4) return 1;
+    return 0;
+  }
+  if (x < 400) {
+    if (key == 8) return 1;
+    return 0;
+  }
+  if (key == 6) return 1;
+  return 0;
+}
+
 int keyDown(int key) {
+  if (touchKey(key) == 1) return 1;
   if (key == 1) return keyHeld(113) | keyHeld(81) | keyHeld(130);
   if (key == 2) return keyHeld(100) | keyHeld(68) | keyHeld(131);
   if (key == 3) return keyHeld(122) | keyHeld(90) | keyHeld(128);

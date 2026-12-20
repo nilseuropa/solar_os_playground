@@ -1,0 +1,21 @@
+{
+  "id": "ballshader-livescript",
+  "name": "Ball Shader",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "ballshader.sc",
+  "category": "examples",
+  "description": "A chrome ball bouncing over a checkerboard, ray traced by a LiveScript shader on the ESP32-S3's vector unit.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.3",
+  "tags": [
+    "demo",
+    "graphics",
+    "livescript",
+    "shader"
+  ],
+  "requires": [
+    "gfx",
+    "psram"
+  ]
+}
