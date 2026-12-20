@@ -1,0 +1,23 @@
+{
+  "id": "music3d-livescript",
+  "name": "Music 3D",
+  "version": "1.0.0",
+  "runtime": "livescript",
+  "entry": "music3d.sc",
+  "category": "examples",
+  "description": "A shaded torus turning over a starfield while the synthesizer plays a three-part tune in the background.",
+  "author": "Yves Bazin",
+  "min_solaros": "4.19.8",
+  "tags": [
+    "3d",
+    "demo",
+    "livescript",
+    "music",
+    "synth"
+  ],
+  "requires": [
+    "audio",
+    "gfx",
+    "psram"
+  ]
+}
