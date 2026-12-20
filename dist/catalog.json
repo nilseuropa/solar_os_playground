@@ -319,8 +319,8 @@
         "gfx"
       ],
       "runtime": "lua",
-      "sha256": "9b394e71380bf56659d6277f7a7acbd01401854b83713d0cc4bc5537580a0bc4",
-      "size": 15624,
+      "sha256": "8596adebc99cd8f75f15c54dc94b3fb95b05be05e5e8a05a36f208576b09e1d4",
+      "size": 15700,
       "tags": [
         "e-paper",
         "keyboard",

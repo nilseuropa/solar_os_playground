@@ -1,10 +1,5 @@
--- Sudoku for SolarOS (touch). Works in portrait and landscape (setterm orientation 0/90/180/270).
--- Run:  playground run sudoku   (or: sudoku)
--- v1.0.0: tested on a reTerminal Sticky (e-paper, touch) on SolarOS 4.19.1. Re-lays out when the screen
--- rotates (menu and mid-game); swipe in from the left edge to quit (progress is autosaved, so RESUME
--- picks the game up again). The layout fits the canvas on both axes and is centred, and touch uses the
--- same transform as drawing. Keyboard play works too (arrows, 1-9, 0/Backspace, H, U, N, Q). With neither
--- a touch screen nor a keyboard it says so and exits.
+-- Sudoku for SolarOS, playable by touch or keyboard in portrait and landscape.
+-- Run with playground run sudoku. See README.md for controls.
 --
 -- Input: tap a number on the pad to pick it (it lights up on the board, and every cell holding it
 -- turns dark), then tap any empty cell to put it there. Tap a cell holding that number to clear it.
@@ -99,6 +94,7 @@ local PUZZLES = {
 ------------------------------------------------------------------ config
 local SAVE_DIR  = "/sudoku"
 local SAVE_FILE = "/sudoku/save.txt"
+local SAVE_ALT  = "/sudoku/save-alt.txt"
 local PROG_FILE = "/sudoku/progress.txt"
 local PRESS = { down = true, press = true, pressed = true, tap = true, touch = true, click = true }
 local DIFFS = { "easy", "medium", "hard" }
@@ -315,28 +311,65 @@ end
 
 local function safe_write(path, data)
   pcall(storage.makedirs, SAVE_DIR)
-  pcall(storage.write_file, path, data)
+  local ok, written = pcall(storage.write_file, path, data)
+  return ok and written == #data
 end
 
--- save: diff, base index, current grid, givens, solution, game number
+local save_path, save_sequence = nil, 0
+
 local function save_game(g)
-  safe_write(SAVE_FILE, table.concat({ g.diff, tostring(g.idx), join81(g.cur), join81(g.givens), join81(g.sol), tostring(g.n) }, "\n") .. "\n")
+  -- Write to the other slot so the last good game can survive an interrupted save.
+  local path = save_path == SAVE_FILE and SAVE_ALT or SAVE_FILE
+  local sequence = save_sequence + 1
+  -- Record completion too, so Resume won't bring back the previous unfinished board.
+  local body = "completed\n"
+  if not is_solved(g.cur, g.sol) then
+    body = table.concat({ g.diff, tostring(g.idx), join81(g.cur), join81(g.givens), join81(g.sol), tostring(g.n) }, "\n") .. "\n"
+  end
+  g.save_failed = not safe_write(path, string.format("sudoku-save 1 %d\n", sequence) .. body)
+  if not g.save_failed then save_path, save_sequence = path, sequence end
 end
 
-local function clear_save() safe_write(SAVE_FILE, "") end
+local function parse_saved_game(body)
+  local diff, idx, cur, gv, sl, n = body:match("^(%a+)\n(%d+)\n(%d+)\n(%d+)\n([1-9]+)\n(%d+)\n$")
+  if not diff or #cur ~= 81 or #gv ~= 81 or #sl ~= 81 then return nil end
+  idx, n = math.tointeger(tonumber(idx)), math.tointeger(tonumber(n))
+  if not (idx and n and n > 0 and PUZZLES[diff] and PUZZLES[diff][idx]) then return nil end
+
+  local current, givens, solution = parse81(cur), parse81(gv), parse81(sl)
+  for i = 1, 81 do
+    local clue = givens[i]
+    -- Player entries may be wrong. The fixed clues must agree with the board and its solution.
+    if clue ~= 0 and (clue ~= current[i] or clue ~= solution[i]) then return nil end
+    if conflicts(solution, i) then return nil end
+  end
+  return { diff = diff, idx = idx, n = n, cur = current, givens = givens, sol = solution, undo = {} }
+end
+
+local function read_save(path)
+  local data = safe_read(path)
+  if not data then return nil end
+  local generation, body = data:match("^sudoku%-save 1 (%d+)\n(.+)$")
+  local sequence = math.tointeger(tonumber(generation))
+  if not generation and path == SAVE_FILE then
+    -- A complete save in the original format has no sequence header.
+    sequence, body = 0, data
+  end
+  if not sequence or sequence < 0 then return nil end
+  if sequence > 0 and body == "completed\n" then return sequence end
+  local game = parse_saved_game(body)
+  if game then return sequence, game end
+end
 
 local function load_game()
-  local d = safe_read(SAVE_FILE)
-  if not d then return nil end
-  local diff, idx, cur, gv, sl, n = d:match("^(%a+)\n(%d+)\n(%d+)\n?(%d*)\n?(%d*)\n?(%d*)")
-  idx = tonumber(idx)
-  if not (diff and idx and cur and #cur == 81 and PUZZLES[diff] and PUZZLES[diff][idx]) then return nil end
-  local g = new_game(diff, idx, tonumber(n))
-  if gv and sl and #gv == 81 and #sl == 81 then     -- scrambled game: restore its own givens and solution
-    g.givens, g.sol = parse81(gv), parse81(sl)
+  local latest
+  for _, path in ipairs({ SAVE_FILE, SAVE_ALT }) do
+    local sequence, game = read_save(path)
+    if sequence and (not save_path or sequence > save_sequence) then
+      latest, save_path, save_sequence = game, path, sequence
+    end
   end
-  g.cur = parse81(cur)
-  return g
+  if latest and not is_solved(latest.cur, latest.sol) then return latest end
 end
 
 local function read_prog()
@@ -374,7 +407,6 @@ end
 
 ------------------------------------------------------------------ drawing
 local W, H
-local last_action = ""
 
 -- Read the canvas size and rebuild the layout. Called at start-up and whenever the screen rotates.
 local function setup_canvas()
@@ -487,9 +519,15 @@ local function draw_status(g)
   gfx.color(gfx.WHITE)
   gfx.fill_rect(STAT_X, STAT_Y, STAT_W, 16)
   gfx.color(gfx.BLACK)
-  local filled = 0
-  for i = 1, 81 do if g.cur[i] ~= 0 then filled = filled + 1 end end
-  gfx.text(STAT_X, STAT_Y + 11, string.format("%s#%d %d/81 %s", g.diff:sub(1, 1), g.n, filled, g.msg or last_action))
+  gfx.font(gfx.FONT_SMALL)
+  -- Give each hint the full line. The font has a fixed pixel size as the board shrinks.
+  local message = g.msg or (g.save_failed and "Save failed")
+  if not message then
+    local filled = 0
+    for i = 1, 81 do if g.cur[i] ~= 0 then filled = filled + 1 end end
+    message = string.format("%s#%d %d/81", g.diff:sub(1, 1), g.n, filled)
+  end
+  gfx.text(STAT_X, STAT_Y + 12, message)
 end
 
 -- redraw only the cells in `set` (table of index -> true)
@@ -541,7 +579,7 @@ local function draw_menu(can_resume)
   gfx.color(gfx.BLACK)
   gfx.font(gfx.FONT_BOLD)
   gfx.text(20, 30, "SUDOKU")
-  gfx.text(20, 52, "Pick a difficulty (tap)")
+  gfx.text(20, 52, "Pick a difficulty")
   menu_btns, resume_btn = {}, nil
   local bw = P and 200 or 150
   for k, name in ipairs(DIFFS) do
@@ -611,10 +649,8 @@ local function is_quit(ev)
 end
 
 -- Waits for a tap or a key. Returns the tap's layout coordinates (x, y), or "key" and the key code, or
--- nil to quit (swipe, or the system asked us to exit). Keys: rawgfx.getch returns a plain number
--- (letters ASCII, Backspace 8, arrows 128 up, 129 down, 130 left, 131 right; checked on the Sticky in
--- Crossword). If the canvas size changes while waiting (the screen rotated), on_resize() is called
--- so the caller can rebuild the layout and redraw its screen, then waiting carries on.
+-- nil to quit (swipe, or the system asked us to exit). After a rotation, on_resize()
+-- rebuilds and redraws the layout before the next tap is interpreted.
 local has_getch = type(rawgfx.getch) == "function"
 local function wait_tap(on_resize)
   while not solaros.should_exit() and not want_quit do
@@ -640,9 +676,8 @@ local function wait_tap(on_resize)
     if code then return "key", code end
     if is_quit(ev) then want_quit = true; return nil end
     if ev and ev.type == "pointer" and ev.mode == input.MODE_ABSOLUTE then
-      last_action = ev.action_name or "?"
       if ev.x > W or ev.y > H then TS = 2 end
-      if PRESS[string.lower(tostring(last_action))] then
+      if PRESS[string.lower(tostring(ev.action_name or ""))] then
         return to_units(ev.x, ev.y)
       end
     end
@@ -701,7 +736,7 @@ local function do_erase(g, set, redraw_pad)
       if ov ~= 0 then redraw_pad[ov] = true end
     end
   else
-    g.msg = g.digit and "tap a cell with it" or "pick a cell first"
+    g.msg = g.digit and "tap its cell" or "pick a cell"
   end
 end
 
@@ -715,23 +750,22 @@ local function do_hint(g, set)
     if i then
       g.hint = { cell = i, stage = 1, kind = kind }
       add_box(set, i)
-      g.msg = kind == "wrong" and "check this box" or "look in this box"
+      g.msg = kind == "wrong" and "check this box" or "look in box"
     else
       g.msg = "no simple move"
     end
   end
   if g.hint and g.hint.stage == 2 then
-    g.msg = g.hint.kind == "wrong" and "this one is wrong" or "this cell"
+    g.msg = g.hint.kind == "wrong" and "wrong digit" or "this cell"
   end
 end
 
 -- Keyboard play. Arrows move the selected cell (g.sel), 1 to 9 put that digit in it, 0 or Backspace
 -- or Delete clear it, H hint, U undo, N new game (menu), Q quit. Returns "menu" or "quit" to leave.
-local KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT = 128, 129, 130, 131
 local function handle_key(g, code, set, redraw_pad)
   local dr, dc = 0, 0
-  if code == KEY_UP then dr = -1 elseif code == KEY_DOWN then dr = 1
-  elseif code == KEY_LEFT then dc = -1 elseif code == KEY_RIGHT then dc = 1 end
+  if code == gfx.KEY_UP then dr = -1 elseif code == gfx.KEY_DOWN then dr = 1
+  elseif code == gfx.KEY_LEFT then dc = -1 elseif code == gfx.KEY_RIGHT then dc = 1 end
   if dr ~= 0 or dc ~= 0 then
     clear_hint(g, set)
     if g.digit then                          -- leave "number picked" mode, the keys work on the cursor
@@ -751,8 +785,10 @@ local function handle_key(g, code, set, redraw_pad)
     set[new] = true; add_digit(set, g.cur, g.cur[new])
   elseif code >= 49 and code <= 57 then
     if g.sel then put_digit(g, g.sel, code - 48, set, redraw_pad)
-    else g.msg = "pick a cell first" end
-  elseif code == 48 or code == 8 or code == 127 then do_erase(g, set, redraw_pad)
+    else g.msg = "pick a cell" end
+  elseif code == 48 or code == gfx.KEY_DELETE or code == 8 or code == 127 then
+    -- SolarOS gives Delete its own key code. Both Backspace bytes also work.
+    do_erase(g, set, redraw_pad)
   elseif code == 104 or code == 72 then do_hint(g, set)
   elseif code == 117 or code == 85 then do_undo(g, set, redraw_pad)
   elseif code == 110 or code == 78 then return "menu"
@@ -814,7 +850,6 @@ local function run_game(g)
     for d in pairs(redraw_pad) do draw_pad_btn(g, d) end
     if next(redraw_pad) then gfx.present() end
     if is_solved(g.cur, g.sol) then
-      clear_save()
       draw_solved()
       wait_tap(function() setup_canvas(); draw_all(g); draw_solved() end)
       if want_quit then return "quit" end
