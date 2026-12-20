@@ -585,6 +585,31 @@
       "version": "1.1.0"
     },
     {
+      "archive": "packages/sudoku/1.0.0/sudoku-1.0.0.sopkg",
+      "author": "Stephen Harrington",
+      "category": "games",
+      "description": "Sudoku for e-paper. Touch or keyboard, portrait or landscape, hints that never show the digit, autosave.",
+      "entry": "sudoku.lua",
+      "id": "sudoku",
+      "min_solaros": "4.19.1",
+      "name": "Sudoku",
+      "requires": [
+        "display",
+        "gfx"
+      ],
+      "runtime": "lua",
+      "sha256": "9b394e71380bf56659d6277f7a7acbd01401854b83713d0cc4bc5537580a0bc4",
+      "size": 15624,
+      "tags": [
+        "e-paper",
+        "keyboard",
+        "puzzle",
+        "sudoku",
+        "touch"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "archive": "packages/tetris-livescript/1.0.0/tetris-livescript-1.0.0.sopkg",
       "author": "Yves Bazin",
       "category": "games",
