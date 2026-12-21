@@ -37,9 +37,10 @@ playground run bl3d
 | P | Pause or resume |
 | Escape or Ctrl+C | Exit |
 
-The black 4:3 layout is centered on wider displays. Narrow screens put the
+The 4:3 layout is centered on wider displays. Narrow screens put the
 score below the well. Where space allows, the landing map shows the falling
 piece's footprint. Dots mark columns that already contain blocks.
 
-Each depth has its own color, with green on the bottom layer. Monochrome
-displays use grayscale shading and slower gravity to allow for panel refresh.
+On color displays, each depth has its own color, with green on the bottom
+layer and a black background. Monochrome displays use dark graphics and
+grayscale shading on white, with slower gravity to allow for panel refresh.

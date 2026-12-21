@@ -356,22 +356,23 @@ void makePalette() {
     xSideInk[CLEAR_INK] = color565(205, 150, 68);
     ySideInk[CLEAR_INK] = color565(234, 190, 100);
     if (monochrome) {
-        frontInk[CLEAR_INK] = color565(255, 255, 255);
-        xSideInk[CLEAR_INK] = color565(166, 166, 166);
-        ySideInk[CLEAR_INK] = color565(207, 207, 207);
+        background = color565(255, 255, 255);
+        frontInk[CLEAR_INK] = color565(0, 0, 0);
+        xSideInk[CLEAR_INK] = color565(89, 89, 89);
+        ySideInk[CLEAR_INK] = color565(48, 48, 48);
         floorInk = background;
         overlayInk = background;
         blockInk = background;
-        gridInk = color565(114, 114, 114);
-        edgeInk = color565(255, 255, 255);
-        landingInk = color565(179, 179, 179);
+        gridInk = color565(141, 141, 141);
+        edgeInk = color565(0, 0, 0);
+        landingInk = color565(76, 76, 76);
     }
     for (int z = 0; z < DEPTH; z++) {
         if (monochrome) {
-            int light = 245 - 15 * z;
-            frontInk[z] = color565(light, light, light);
-            xSideInk[z] = color565(light - 38, light - 38, light - 38);
-            ySideInk[z] = color565(light - 20, light - 20, light - 20);
+            int shade = 10 + 15 * z;
+            frontInk[z] = color565(shade, shade, shade);
+            xSideInk[z] = color565(shade + 38, shade + 38, shade + 38);
+            ySideInk[z] = color565(shade + 20, shade + 20, shade + 20);
         } else {
             int light = 245 - 5 * z;
             frontInk[z] = hsv2(layerHue[z], 156, light);
