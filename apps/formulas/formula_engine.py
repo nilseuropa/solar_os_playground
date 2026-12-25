@@ -110,6 +110,18 @@ def tokenize(source):
     return tokens
 
 
+# Equality, addition, products, then powers and subscripts.
+_INFIX_OPERATORS = {
+    "=": (1, ("eq",)),
+    "+": (2, ("add", "+")),
+    "-": (2, ("add", "-")),
+    "*": (3, ("mul", True)),
+    "/": (3, ("div",)),
+    "^": (4, ("pow",)),
+    "_": (4, ("sub",)),
+}
+
+
 class _Parser:
     def __init__(self, source):
         self.tokens = tokenize(source)
@@ -133,115 +145,91 @@ class _Parser:
         return token
 
     def parse(self):
-        node = self.parse_relation()
-        self.expect("EOF")
-        return node
-
-    def parse_relation(self):
-        left = self.parse_addition()
-        if self.accept("=") is not None:
-            right = self.parse_addition()
-            if self.current()[0] == "=":
-                raise FormulaError("only one equality is supported")
-            return ("eq", left, right)
-        return left
-
-    def parse_addition(self):
-        node = self.parse_product()
-        while self.current()[0] in ("+", "-"):
-            operator = self.current()[0]
-            self.index += 1
-            node = ("add", operator, node, self.parse_product())
-        return node
-
-    def _starts_primary(self):
-        return self.current()[0] in ("NUMBER", "IDENT", "COMMAND", "(", "{")
-
-    def parse_product(self):
-        node = self.parse_unary()
-        while True:
-            if self.current()[0] in ("*", "/"):
-                operator = self.current()[0]
+        # Precedence climbing with an explicit work stack. MicroPython has a
+        # small native stack, and nested MathTeX groups must not consume it.
+        pending = [("expect", "EOF"), ("expression", 1)]
+        nodes = []
+        while pending:
+            task = pending.pop()
+            action = task[0]
+            if action == "expect":
+                self.expect(task[1])
+            elif action == "combine":
+                count = task[2]
+                node = task[1] + tuple(nodes[-count:])
+                del nodes[-count:]
+                nodes.append(node)
+            elif action == "group":
+                opening, minimum = task[1:]
+                self.expect(opening)
+                if opening == "(":
+                    pending.append(("combine", ("group",), 1))
+                pending.append(("expect", ")" if opening == "(" else "}"))
+                pending.append(("expression", minimum))
+            elif action == "expression":
+                pending.append(("infix", task[1]))
+                kind, value = self.current()
+                if kind in ("(", "{"):
+                    pending.append(("group", kind, 1))
+                    continue
                 self.index += 1
-                right = self.parse_unary()
-                if operator == "/":
-                    node = ("div", node, right)
+                if kind == "NUMBER":
+                    nodes.append(("num", value))
+                elif kind == "IDENT":
+                    nodes.append(("var", value))
+                elif kind in ("+", "-"):
+                    if kind == "-":
+                        pending.append(("combine", ("neg",), 1))
+                    pending.append(("expression", 4))
+                elif kind == "COMMAND":
+                    if value == "frac":
+                        pending.append(("combine", ("div",), 2))
+                        pending.append(("group", "{", 1))
+                        pending.append(("group", "{", 1))
+                    elif value in FUNCTIONS:
+                        pending.append(("combine", ("func", value), 1))
+                        opening = self.current()[0]
+                        if opening in ("{", "("):
+                            pending.append(("group", opening, 1))
+                        else:
+                            pending.append(("expression", 4))
+                    elif value in SYMBOL_COMMANDS:
+                        nodes.append(("var", value))
+                    else:
+                        raise FormulaError("unsupported command \\%s" % value)
                 else:
-                    node = ("mul", True, node, right)
-            elif self._starts_primary():
-                node = ("mul", False, node, self.parse_unary())
-            else:
-                break
-        return node
-
-    def parse_unary(self):
-        if self.accept("+") is not None:
-            return self.parse_unary()
-        if self.accept("-") is not None:
-            return ("neg", self.parse_unary())
-        return self.parse_postfix()
-
-    def parse_postfix(self):
-        node = self.parse_primary()
-        while self.current()[0] in ("^", "_"):
-            operator = self.current()[0]
-            self.index += 1
-            script = self.parse_script()
-            if operator == "^":
-                node = ("pow", node, script)
-            else:
-                node = ("sub", node, script)
-        return node
-
-    def parse_script(self):
-        if self.accept("{") is not None:
-            node = self.parse_addition()
-            self.expect("}")
-            return node
-        return self.parse_unary()
-
-    def parse_group(self, opening, closing, visible):
-        self.expect(opening)
-        node = self.parse_relation()
-        self.expect(closing)
-        if visible:
-            return ("group", node)
-        return node
-
-    def parse_command_argument(self):
-        if self.current()[0] == "{":
-            return self.parse_group("{", "}", False)
-        if self.current()[0] == "(":
-            return self.parse_group("(", ")", True)
-        return self.parse_unary()
-
-    def parse_primary(self):
-        token = self.accept("NUMBER")
-        if token is not None:
-            return ("num", token[1])
-        token = self.accept("IDENT")
-        if token is not None:
-            return ("var", token[1])
-        if self.current()[0] == "(":
-            return self.parse_group("(", ")", True)
-        if self.current()[0] == "{":
-            return self.parse_group("{", "}", False)
-        token = self.accept("COMMAND")
-        if token is not None:
-            command = token[1]
-            if command == "frac":
-                numerator = self.parse_group("{", "}", False)
-                denominator = self.parse_group("{", "}", False)
-                return ("div", numerator, denominator)
-            if command == "sqrt":
-                return ("func", command, self.parse_command_argument())
-            if command in FUNCTIONS:
-                return ("func", command, self.parse_command_argument())
-            if command in SYMBOL_COMMANDS:
-                return ("var", command)
-            raise FormulaError("unsupported command \\%s" % command)
-        raise FormulaError("expected a number, symbol, or group; found %s" %
-                           self.current()[0])
+                    raise FormulaError(
+                        "expected a number, symbol, or group; found %s" % kind)
+            elif action == "infix":
+                minimum = task[1]
+                operator = self.current()[0]
+                if operator in _INFIX_OPERATORS:
+                    precedence, prefix = _INFIX_OPERATORS[operator]
+                    explicit = True
+                elif operator in ("NUMBER", "IDENT", "COMMAND", "(", "{"):
+                    precedence, prefix = 3, ("mul", False)
+                    explicit = False
+                else:
+                    continue
+                if precedence < minimum:
+                    continue
+                if explicit:
+                    self.index += 1
+                # Equality is allowed once per relation. Its right-hand side
+                # consumes all higher-precedence operators.
+                if operator != "=":
+                    pending.append(("infix", minimum))
+                pending.append(("combine", prefix, 2))
+                if operator in ("^", "_"):
+                    # Braced scripts have a definite end. Unbraced scripts
+                    # extend through subsequent postfix operators, as before.
+                    if self.current()[0] == "{":
+                        pending.append(("group", "{", 2))
+                    else:
+                        pending.append(("expression", 4))
+                else:
+                    pending.append(("expression", precedence + 1))
+        return nodes[0]
 
 
 def parse(source):

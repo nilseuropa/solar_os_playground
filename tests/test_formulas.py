@@ -86,6 +86,19 @@ class FormulaEngineTest(unittest.TestCase):
         with self.assertRaises(formula_engine.FormulaError):
             formula_engine.parse(r"\input{secret}")
 
+    def test_nested_groups_do_not_exhaust_parser_stack(self):
+        expression = "{" * 256 + r"\sqrt{\frac{G M}{r}}" + "}" * 256
+        self.assertEqual(formula_engine.parse(expression),
+                         formula_engine.parse(r"\sqrt{\frac{G M}{r}}"))
+
+    def test_grouped_and_ungrouped_scripts_keep_precedence(self):
+        self.assertEqual(formula_engine.solve("-2^2", {}), -4.0)
+        self.assertEqual(formula_engine.solve("2^3^2", {}), 512.0)
+        self.assertEqual(formula_engine.solve("2^{3}^2", {}), 64.0)
+        for expression in ("a=b=c", r"\frac{a}", "a^{b=c}", "(a}"):
+            with self.assertRaises(formula_engine.FormulaError):
+                formula_engine.parse(expression)
+
     def test_graphic_layout_and_inline_fallback(self):
         node = formula_engine.parse(r"R = \frac{R_1 R_2}{R_1 + R_2}")
         box = formula_engine.fit_layout(node, 384, 74)

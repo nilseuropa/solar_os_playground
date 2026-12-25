@@ -331,7 +331,7 @@
       "version": "1.0.0"
     },
     {
-      "archive": "packages/formulas/1.0.0/formulas-1.0.0.sopkg",
+      "archive": "packages/formulas/1.0.1/formulas-1.0.1.sopkg",
       "author": "SolarOS",
       "category": "science",
       "description": "Browse and calculate practical scientific formulas in coherent SI units.",
@@ -343,8 +343,8 @@
         "gfx"
       ],
       "runtime": "python",
-      "sha256": "0bc5f1b61587e82fda2b6b117010c0ba2236acbc6417bde5189112286aa93c7f",
-      "size": 15085,
+      "sha256": "17470bf797b9cbf3816f4b790a6c239444505782f8f262ff39e98129083ec86c",
+      "size": 15420,
       "tags": [
         "calculator",
         "equations",
@@ -353,7 +353,7 @@
         "science",
         "si"
       ],
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "archive": "packages/triangle-solver/1.0.0/triangle-solver-1.0.0.sopkg",
