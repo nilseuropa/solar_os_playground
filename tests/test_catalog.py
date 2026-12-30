@@ -80,9 +80,11 @@ class CatalogTest(unittest.TestCase):
     def test_livescript_package_rejects_compiled_script(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
-            (directory / "hello.bin").write_bytes(b"SCP1\x00\x00\x00\x00")
-            with self.assertRaisesRegex(ValueError, "remove compiled LiveScript"):
-                build_catalog.write_package(directory, {"runtime": "livescript"}, directory / "app.sopkg")
+            for magic in (b"SCP1", b"SCP4", b"SC31"):
+                with self.subTest(magic=magic):
+                    (directory / "hello.bin").write_bytes(magic + b"\x00" * 4)
+                    with self.assertRaisesRegex(ValueError, "remove compiled LiveScript"):
+                        build_catalog.write_package(directory, {"runtime": "livescript"}, directory / "app.sopkg")
 
     def test_packages_have_platform_independent_metadata(self) -> None:
         catalog = json.loads((ROOT / "dist/catalog-v2.json").read_text())

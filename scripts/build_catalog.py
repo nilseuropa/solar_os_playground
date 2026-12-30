@@ -257,7 +257,7 @@ def write_package(directory: Path, manifest: dict[str, object], output: Path) ->
             raise ValueError(f"{directory.name}: remove compiled output {path.relative_to(directory)}")
         if runtime == "livescript" and path.suffix.lower() == ".bin":
             with path.open("rb") as candidate:
-                if candidate.read(4) == b"SCP1":
+                if candidate.read(4) in (b"SCP1", b"SCP4", b"SC31"):
                     raise ValueError(f"{directory.name}: remove compiled LiveScript {path.relative_to(directory)}")
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
