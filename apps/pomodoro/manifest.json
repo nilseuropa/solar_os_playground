@@ -1,0 +1,13 @@
+{
+  "id": "pomodoro",
+  "name": "Pomodoro",
+  "version": "1.0.0",
+  "runtime": "python",
+  "entry": "pomodoro.py",
+  "category": "utilities",
+  "description": "A focus timer with a circular countdown, short and long breaks, and touch controls.",
+  "author": "SolarOS",
+  "min_solaros": "4.9.1",
+  "tags": ["focus", "productivity", "timer", "breaks"],
+  "requires": ["gfx"]
+}
