@@ -72,3 +72,4 @@ reconnects the stream, Ctrl-U opens the room user list, and Ctrl-G opens
 message actions. Use message actions to reveal a spoiler or copy an
 attachment URL. C-Mail renders messages in left- and right-aligned boxes.
 cIRC uses compact rows. Attachments are shown as labeled URLs.
+Unix timestamps are displayed in the SolarOS time zone, with UTC as a fallback.

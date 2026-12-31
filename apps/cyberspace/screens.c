@@ -81,7 +81,12 @@ static void card(App *app, const List *list, const Json *item, int row, int heig
         if (list->view == MAIL) brief = either(get(item, "lastMessage"), get(field(item, "lastMessage"), "content"));
         if (list->view == GUILDS) brief = get(item, "bio");
         if (list->view == ROOMS) brief = get(item, "description");
-        line(app, row + 2, 2, app->cols - 4, either(brief, get(item, "createdAt")), NORMAL);
+        char number[32], time[32];
+        if (!*brief) {
+            const char *created = identifier(item, "createdAt", number, sizeof(number));
+            brief = format_timestamp(app, created, time, true);
+        }
+        line(app, row + 2, 2, app->cols - 4, brief, NORMAL);
     }
 }
 

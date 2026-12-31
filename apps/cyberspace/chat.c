@@ -15,7 +15,7 @@ static bool mine(App *app, const Json *item)
                                              identifier(item, "userId", other, sizeof(other)))));
 }
 
-static Buffer rendered(const Message *message, bool room)
+static Buffer rendered(const App *app, const Message *message, bool room)
 {
     Buffer text = {0};
     const Json *item = message->value;
@@ -44,8 +44,9 @@ static Buffer rendered(const Message *message, bool room)
         describe_attachment(&text, item);
     }
     if (*message->timestamp) {
+        char time[32];
         append(&text, room ? "  " : "\n");
-        append(&text, message->timestamp);
+        append(&text, format_timestamp(app, message->timestamp, time, false));
     }
     return text;
 }
@@ -77,7 +78,7 @@ static void draw_chat(Chat *chat, const char *title)
     chat->visible_messages = 0;
     while (end && row >= 2) {
         const Message *message = &chat->messages[--end];
-        Buffer text = rendered(message, chat->room);
+        Buffer text = rendered(app, message, chat->room);
         const char *body = either(text.text, "");
         bool words = !styled(message->value, "art");
         int height = message_height(chat, body, words, width, inset);
@@ -127,7 +128,7 @@ static void page_newer(Chat *chat)
     size_t step = 0;
     while (step < chat->back && remaining > 0) {
         const Message *message = &chat->messages[chat->count - chat->back + step];
-        Buffer text = rendered(message, chat->room);
+        Buffer text = rendered(chat->app, message, chat->room);
         int height = message_height(chat, either(text.text, ""), !styled(message->value, "art"), width, inset);
         dispose(&text);
         if (height > remaining && step) break;
@@ -147,7 +148,9 @@ static void chat_actions(Chat *chat)
     if (!names) { status(app, "Out of memory"); return; }
     for (size_t i = 0; i < chat->count; ++i) {
         Message *message = &chat->messages[chat->count - i - 1];
-        snprintf(names[i], sizeof(names[i]), "%s  %s", author(message->value), message->timestamp);
+        char time[32];
+        snprintf(names[i], sizeof(names[i]), "%s  %s", author(message->value),
+                 format_timestamp(app, message->timestamp, time, true));
         chat->menu_items[i] = names[i];
     }
     int selected = menu(app, "Messages", chat->menu_items, chat->count);

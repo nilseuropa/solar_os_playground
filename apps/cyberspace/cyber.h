@@ -77,6 +77,7 @@ const char *str(const Json *value);
 const char *get(const Json *value, const char *key);
 const char *either(const char *a, const char *b);
 const char *identifier(const Json *value, const char *key, char *out, size_t capacity);
+const char *format_timestamp(const App *app, const char *value, char out[32], bool date);
 bool truth(const Json *value, const char *key);
 Json *parse(const char *source, size_t size);
 void drop(Json *value);

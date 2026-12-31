@@ -1,4 +1,5 @@
 #include "cyber.h"
+#include "timestamp.inc"
 
 const solar_os_native_json_api_v1_t *json;
 

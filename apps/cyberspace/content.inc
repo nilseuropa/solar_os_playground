@@ -224,7 +224,12 @@ static void content_reader(App *app, const Json *item, const char *post_id)
     bool reply = field(item, "replyId") != NULL && !field(item, "title");
     Buffer text = {0};
     field_line(&text, item, "authorUsername", "By @");
-    field_line(&text, item, "createdAt", "");
+    char number[32], time[32];
+    const char *created = identifier(item, "createdAt", number, sizeof(number));
+    if (*created) {
+        append(&text, format_timestamp(app, created, time, true));
+        append(&text, "\n");
+    }
     Buffer topics = joined(field(item, "topics"));
     if (topics.size) { append(&text, "Topics "); append(&text, topics.text); append(&text, "\n"); }
     dispose(&topics);

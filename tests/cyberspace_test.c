@@ -149,6 +149,47 @@ static bool feed_one_byte(Chat *chat, const char *event)
     return true;
 }
 
+static int convert_timestamp(uint32_t zone, const solar_os_native_datetime_v1_t *utc,
+                             solar_os_native_datetime_v1_t *local)
+{
+    assert(zone == SOLAR_OS_NATIVE_CLOCK_LOCAL);
+    assert(utc->year == 2023 && utc->month == 11 && utc->day == 14 && utc->weekday == 2);
+    assert(utc->hour == 22 && utc->minute == 13 && utc->second == 20);
+    *local = *utc;
+    local->hour = 0;
+    ++local->day;
+    return 0;
+}
+
+static void test_timestamps(void)
+{
+    App app = {0};
+    char time[32];
+    assert(!strcmp(format_timestamp(&app, "1700000000", time, true), "2023-11-14 22:13 UTC"));
+    assert(!strcmp(format_timestamp(&app, "1700000000000", time, false), "22:13 UTC"));
+    assert(!strcmp(format_timestamp(&app, "1709251199000", time, true), "2024-02-29 23:59 UTC"));
+    assert(!strcmp(format_timestamp(&app, "2147483648", time, true), "2038-01-19 03:14 UTC"));
+    assert(!strcmp(format_timestamp(&app, "2024-02-29T23:59:59Z", time, true), "2024-02-29T23:59:59Z"));
+    assert(!strcmp(format_timestamp(&app, "", time, true), ""));
+    assert(!strcmp(format_timestamp(&app, "999999999999999999999", time, true), "Unknown time"));
+    static const solar_os_native_clock_api_v1_t clock = {
+        .struct_size = sizeof(clock), .convert = convert_timestamp,
+    };
+    app.clock = &clock;
+    const char *source = "{\"content\":\"hello\",\"timestamp\":1700000000000}";
+    Json *record = parse(source, strlen(source));
+    Message item = { .value = record };
+    char number[32];
+    strcpy(item.timestamp, identifier(record, "timestamp", number, sizeof(number)));
+    assert(!strcmp(format_timestamp(&app, item.timestamp, time, true), "2023-11-15 00:13"));
+    for (int room = 0; room < 2; ++room) {
+        Buffer text = rendered(&app, &item, room);
+        assert(strstr(text.text, "00:13") && !strstr(text.text, item.timestamp));
+        dispose(&text);
+    }
+    drop(record);
+}
+
 static void test_stream(void)
 {
     Chat *chat = calloc(1, sizeof(*chat));
@@ -308,6 +349,7 @@ int main(void)
     assert(!strcmp(body.text, "{\"content\":\"line\\nquote\\\"\"}"));
     dispose(&body);
     test_client();
+    test_timestamps();
     test_stream();
     test_wrapping();
     test_chat_paging();

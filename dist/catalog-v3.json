@@ -925,7 +925,7 @@
       "version": "1.3.1"
     },
     {
-      "archive": "packages/cyberspace/1.2.2/cyberspace-1.2.2.sopkg",
+      "archive": "packages/cyberspace/1.2.3/cyberspace-1.2.3.sopkg",
       "author": "SolarOS",
       "category": "social",
       "description": "TUI client for Cyberspace social, journal, mail, and chat workflows.",
@@ -938,15 +938,15 @@
         "wifi"
       ],
       "runtime": "c",
-      "sha256": "b72ddf0609949abbef37478ef7540c7342fde8049d106ca66af9d0aba412a1b2",
-      "size": 34601,
+      "sha256": "ed300bd3458b886a570252b89c710f9f7800463dda4ce9928b6df7a126c1e81b",
+      "size": 35897,
       "tags": [
         "chat",
         "cyberspace",
         "social",
         "tui"
       ],
-      "version": "1.2.2"
+      "version": "1.2.3"
     },
     {
       "archive": "packages/addressbook/1.1.0/addressbook-1.1.0.sopkg",
