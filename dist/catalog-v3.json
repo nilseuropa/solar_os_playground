@@ -1359,6 +1359,31 @@
       "version": "1.1.2"
     },
     {
+      "archive": "packages/warpread/1.1.2/warpread-1.1.2.sopkg",
+      "author": "SolarOS",
+      "category": "utilities",
+      "description": "Read documents one word at a time at an adjustable reading speed.",
+      "entry": "build/warpread.elf",
+      "id": "warpread",
+      "min_solaros": "5.1.0",
+      "name": "Warpread",
+      "requires": [
+        "gfx",
+        "psram"
+      ],
+      "runtime": "c",
+      "sha256": "994926c0f28a122b593b84df054fa4d1819a5e1ea522fa19080d73e6e1abc6d3",
+      "size": 9488,
+      "tags": [
+        "ebook",
+        "markdown",
+        "reader",
+        "rsvp",
+        "text"
+      ],
+      "version": "1.1.2"
+    },
+    {
       "archive": "packages/weather/1.0.0/weather-1.0.0.sopkg",
       "author": "SolarOS",
       "category": "utilities",

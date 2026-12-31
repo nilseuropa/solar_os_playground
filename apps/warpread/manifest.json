@@ -1,0 +1,13 @@
+{
+  "id": "warpread",
+  "name": "Warpread",
+  "version": "1.1.2",
+  "runtime": "c",
+  "entry": "build/warpread.elf",
+  "category": "utilities",
+  "description": "Read documents one word at a time at an adjustable reading speed.",
+  "author": "SolarOS",
+  "min_solaros": "5.1.0",
+  "tags": ["reader", "rsvp", "ebook", "text", "markdown"],
+  "requires": ["gfx", "psram"]
+}
