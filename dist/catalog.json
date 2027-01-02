@@ -790,6 +790,32 @@
       "version": "1.0.0"
     },
     {
+      "archive": "packages/spirit-level/1.0.0/spirit-level-1.0.0.sopkg",
+      "author": "Anderson Bargas",
+      "category": "utilities",
+      "description": "Level shelves and surfaces with the motion sensor. Works on any edge or lying flat.",
+      "entry": "level.lua",
+      "id": "spirit-level",
+      "min_solaros": "4.17.7",
+      "name": "Spirit Level",
+      "requires": [
+        "display",
+        "gfx"
+      ],
+      "runtime": "lua",
+      "sha256": "9cdd538d6f941a31f52ddc626559b9f7e2958d25ae71536ef6c0c9964f69943d",
+      "size": 7021,
+      "tags": [
+        "accelerometer",
+        "imu",
+        "level",
+        "shelf",
+        "tilt",
+        "tools"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "archive": "packages/today/1.2.0/today-1.2.0.sopkg",
       "author": "Victor Khaze",
       "category": "utilities",
